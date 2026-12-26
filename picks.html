@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>น่าดูวันนี้</title><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Copied from ../../web/us_board_template.html (tab "แพทเทิร์น") so this page looks the same. Own additions live in index.html. */
+:root {
+  color-scheme: light;
+  --bg: #f5f5f2;
+  --surface: #ffffff;
+  --surface-2: #f0f0ec;
+  --ink: #12120f;
+  --ink-2: #4f4e49;
+  --muted: #6f6d66;
+  --line: #e4e3dc;
+  --line-2: #cfcdc4;
+  --shadow: 0 1px 2px rgba(20,20,10,.04), 0 6px 20px rgba(20,20,10,.05);
+  --pos: #0c7a35;
+  --neg: #c0332c;
+  --bar: #6f7b8c;
+
+  /* zone colours: mark, tint, text-on-tint */
+  --lead: #1f9d55;   --lead-bg: #e5f4ec;  --lead-ink: #0b6633;
+  --imp:  #2a78d6;   --imp-bg:  #e6effb;  --imp-ink:  #1b559f;
+  --weak: #e3a008;   --weak-bg: #fcf2d9;  --weak-ink: #7d5200;
+  --lag:  #d24a43;   --lag-bg:  #fae8e7;  --lag-ink:  #9b2a25;
+
+  /* zone colours for cells that carry white text (a touch deeper so the white reads) */
+  --lead-cell: #1b8a4b; --imp-cell: #2a78d6; --weak-cell: #b57800; --lag-cell: #c93c36;
+
+  --warn-bg: #fdf0d3; --warn-ink: #7d5200;
+  --ok-bg: #e5f4ec;   --ok-ink: #0b6633;
+  --bad-bg: #fae8e7;  --bad-ink: #9b2a25;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0e0e0d;
+    --surface: #1a1a18;
+    --surface-2: #242421;
+    --ink: #f3f3ef;
+    --ink-2: #c3c2b8;
+    --muted: #9c9a90;
+    --line: #2d2d2a;
+    --line-2: #43433e;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+    --pos: #4cd07c;
+    --neg: #f2766f;
+    --bar: #8c99ac;
+
+    --lead: #36c273;  --lead-bg: rgba(54,194,115,.15);  --lead-ink: #82e2a8;
+    --imp:  #4a90e8;  --imp-bg:  rgba(74,144,232,.17);  --imp-ink:  #96c3f6;
+    --weak: #e8ae22;  --weak-bg: rgba(232,174,34,.15);  --weak-ink: #f2c964;
+    --lag:  #ec6a63;  --lag-bg:  rgba(236,106,99,.16);  --lag-ink:  #f5a09b;
+
+    --lead-cell: #1f8a50; --imp-cell: #2f6fc4; --weak-cell: #a8730a; --lag-cell: #c0443e;
+
+    --warn-bg: rgba(232,174,34,.16); --warn-ink: #f2c964;
+    --ok-bg: rgba(54,194,115,.15);   --ok-ink: #82e2a8;
+    --bad-bg: rgba(236,106,99,.16);  --bad-ink: #f5a09b;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, system-ui, sans-serif;
+  font-size: 15px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.num, td.n, .tabular { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--imp); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- header ---------- */
+header.top { padding: 28px 0 10px; }
+header.top h1 { margin: 0; font-size: clamp(26px, 5vw, 36px); line-height: 1.2; letter-spacing: -.01em; font-weight: 700; }
+header.top .sub { margin: 6px 0 0; color: var(--ink-2); max-width: 62ch; }
+.headrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.mkt-switch { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; border: 1px solid var(--line); flex: none; }
+.mkt-switch a { padding: 4px 16px; border-radius: 8px; font-weight: 500; font-size: 14px; color: var(--ink-2); text-decoration: none; }
+.mkt-switch a:hover { color: var(--ink); }
+.mkt-switch a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
+.dataline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; }
+.dataline .asof { font-weight: 600; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; line-height: 1.6; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.pill.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.spy { color: var(--ink-2); font-size: 13px; }
+.built { color: var(--muted); font-size: 13px; }
+
+/* ---------- toolbar ---------- */
+.toolbar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.toolbar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 10px; padding-bottom: 10px; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; padding: 5px 16px; border-radius: 8px; font-weight: 500; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
+.seen-box { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.btn { border: 1px solid var(--line-2); background: var(--surface); border-radius: 9px; padding: 4px 12px; font-size: 13px; font-weight: 500; }
+.btn:hover { background: var(--surface-2); }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; user-select: none; }
+.switch input { appearance: none; width: 34px; height: 20px; border-radius: 99px; background: var(--line-2); position: relative; margin: 0; cursor: pointer; transition: background .15s; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.switch input:checked { background: var(--imp); }
+.switch input:checked::after { transform: translateX(14px); }
+.switch input:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- sections ---------- */
+section.blk { margin-top: 34px; }
+.blk > h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.35; font-weight: 700; }
+.blk > .lede { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; max-width: 78ch; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.empty { padding: 18px; color: var(--muted); text-align: center; border: 1px dashed var(--line-2); border-radius: 14px; }
+
+/* quadrant colours, one set of classes used everywhere */
+.q-Leading   { --q: var(--lead); --q-bg: var(--lead-bg); --q-ink: var(--lead-ink); --q-cell: var(--lead-cell); }
+.q-Improving { --q: var(--imp);  --q-bg: var(--imp-bg);  --q-ink: var(--imp-ink); --q-cell: var(--imp-cell); }
+.q-Weakening { --q: var(--weak); --q-bg: var(--weak-bg); --q-ink: var(--weak-ink); --q-cell: var(--weak-cell); }
+.q-Lagging   { --q: var(--lag);  --q-bg: var(--lag-bg);  --q-ink: var(--lag-ink); --q-cell: var(--lag-cell); }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--q-bg); color: var(--q-ink); white-space: nowrap; line-height: 1.55; }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--q); }
+.days { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.pos { color: var(--pos); } .neg { color: var(--neg); } .nil { color: var(--muted); }
+.newdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--imp); box-shadow: 0 0 0 2px var(--surface); vertical-align: middle; margin-left: 6px; flex: none; }
+.newdot.hidden { display: none; }
+.su-shp { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; color: var(--su-pat-ink); font-weight: 600; }
+.su-card { --su-pat: #d9730d; --su-pat-ink: color-mix(in srgb, #d9730d 70%, var(--ink)); --su-rt: #8a5cd0; --su-rt-bg: color-mix(in srgb, #8a5cd0 16%, var(--surface)); --su-rt-ink: color-mix(in srgb, #8a5cd0 70%, var(--ink)); --su-top: 70px; margin-bottom: 16px; padding: 14px 14px 16px; }
+.su-card svg text { font-family: inherit; }
+.su-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.su-head .su-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.su-caveat { margin: 10px 0 0; padding: 8px 12px; background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; font-size: 13px; line-height: 1.55; }
+.su-caveat b { font-weight: 600; }
+details.su-gloss { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+details.su-gloss summary { cursor: pointer; color: var(--imp-ink); font-weight: 500; width: fit-content; }
+details.su-gloss dl { margin: 8px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+details.su-gloss dt { font-weight: 600; color: var(--ink); } details.su-gloss dd { margin: 0; }
+.su-reason { padding: 18px 4px 6px; color: var(--ink-2); }
+.su-layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; margin-top: 14px; align-items: start; }
+.su-listbox { position: sticky; top: calc(var(--su-top) + 8px); max-height: calc(100vh - var(--su-top) - 20px); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.su-lhead { padding: 10px 12px 9px; border-bottom: 1px solid var(--line); }
+.su-row1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.su-lbl { font-size: 12.5px; color: var(--muted); }
+.su-lhead .seg button { padding: 3px 11px; font-size: 13px; white-space: nowrap; }
+.su-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.su-chip { border: 1px solid var(--line-2); background: transparent; border-radius: 999px; padding: 1px 10px; font: inherit; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; cursor: pointer; }
+.su-chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.su-chip i { font-style: normal; opacity: .7; margin-left: 4px; }
+.su-legend { margin-top: 8px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.su-mini { width: 90px; height: 6px; border-radius: 3px; display: flex; overflow: hidden; flex: none; }
+.su-mini span:nth-child(1) { width: 34%; background: var(--line-2); } .su-mini span:nth-child(2) { width: 20%; background: var(--lead); } .su-mini span:nth-child(3) { flex: 1; background: var(--lead-bg); }
+.su-items { overflow: auto; flex: 1; min-height: 0; }
+.su-item { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 8px 12px 9px; border-left: 3px solid transparent; font: inherit; color: inherit; cursor: pointer; }
+.su-item:hover { background: var(--surface-2); }
+.su-item[aria-selected="true"] { background: var(--surface-2); border-left-color: var(--ink); }
+.su-item:focus-visible { outline: 2px solid var(--imp); outline-offset: -2px; }
+.su-item.su-nodata { cursor: default; opacity: .7; }
+.su-i1 { display: flex; align-items: baseline; gap: 8px; }
+.su-tk { font-weight: 700; font-size: 15px; }
+.su-i1 { justify-content: space-between; }
+.su-i1b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 1px; }
+.su-nm { color: var(--muted); font-size: 12.5px; line-height: 1.45; min-width: 0; }
+.su-i2 { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+.su-dpv { width: 52px; text-align: right; font-size: 12.5px; font-weight: 600; flex: none; }
+.su-ptag { flex: none; white-space: nowrap; font-size: 11.5px; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 0 6px; line-height: 1.5; }
+.su-pat { margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; line-height: 1.6; }
+.su-pat b { font-weight: 600; }
+.su-pat .d { color: var(--ink); } .su-pat .m { color: var(--muted); font-size: 12.5px; }
+.su-pill { display: inline-block; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.55; white-space: nowrap; flex: none; }
+.su-st-inzone { background: var(--lead-bg); color: var(--lead-ink); }
+.su-st-waiting { background: var(--imp-bg); color: var(--imp-ink); }
+.su-st-extended { background: var(--weak-bg); color: var(--weak-ink); }
+.su-st-retest { background: var(--su-rt-bg); color: var(--su-rt-ink); }
+.su-st-failed, .su-st-broken { background: var(--lag-bg); color: var(--lag-ink); }
+.su-st-none { background: var(--surface-2); color: var(--muted); }
+.su-ruler { position: relative; flex: 1; height: 16px; }
+.su-ruler .su-trk { position: absolute; left: 0; right: 0; top: 5px; height: 6px; border-radius: 3px; overflow: hidden; display: flex; }
+.su-ruler .su-trk span { display: block; height: 100%; }
+.su-ruler .su-tick { position: absolute; top: 2px; width: 2px; height: 12px; margin-left: -1px; background: var(--ink-2); border-radius: 1px; opacity: .75; }
+.su-ruler .su-dot { position: absolute; top: 1px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2.5px solid var(--surface); box-shadow: 0 0 0 1px var(--ink-2); }
+.su-dot.c-inzone { background: var(--lead); } .su-dot.c-waiting { background: var(--imp); } .su-dot.c-extended { background: var(--weak); } .su-dot.c-retest { background: var(--su-rt); } .su-dot.c-failed, .su-dot.c-broken { background: var(--lag); }
+.su-empty { padding: 22px; color: var(--muted); text-align: center; }
+.su-host { min-width: 0; }
+.su-panel { padding: 16px 18px 18px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.su-mbar, .su-back, .su-nav { display: none; }
+.su-phead { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.su-phead h4 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; }
+.su-phead .su-pn { color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+.su-pmeta { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 8px; }
+.su-tag { font-size: 12.5px; background: var(--surface-2); color: var(--ink-2); border-radius: 999px; padding: 0 10px; border: 1px solid var(--line); }
+.su-pright { margin-left: auto; }
+.su-pill.big { font-size: 14px; padding: 2px 14px; }
+.su-note { margin-top: 10px; font-size: 13px; color: var(--weak-ink); background: var(--weak-bg); border-radius: 10px; padding: 5px 12px; width: fit-content; max-width: 100%; }
+.su-note.rt { color: var(--su-rt-ink); background: var(--su-rt-bg); }
+.su-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.su-tile { border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; min-width: 0; }
+.su-usd .su-tile .v { font-size: 16.5px; white-space: nowrap; }
+.su-tile .k { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.su-tile .k i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+.su-tile .v { font-size: 19px; font-weight: 700; line-height: 1.3; margin-top: 2px; }
+.su-tile .s { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; margin-top: 2px; }
+.su-chartwrap { margin-top: 16px; }
+.su-chead { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); }
+.su-keys { display: flex; flex-wrap: wrap; gap: 3px 14px; }
+.su-keys > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.su-keys i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; }
+.su-keys i.sq { height: 9px; width: 12px; border: 0; border-radius: 2px; }
+.su-readout { min-height: 20px; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#su-chart { width: 100%; display: block; touch-action: pan-y; margin-top: 4px; }
+.su-checks { margin: 16px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+.su-checks li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.su-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; line-height: 1; margin-top: 2px; }
+.su-ic.ok { background: var(--lead-bg); color: var(--lead-ink); } .su-ic.bad { background: var(--lag-bg); color: var(--lag-ink); }
+.su-ic.warn { background: var(--weak-bg); color: var(--weak-ink); } .su-ic.na { background: var(--surface-2); color: var(--muted); }
+.su-checks .ct { font-weight: 600; font-size: 14px; line-height: 1.45; } .su-checks .cd { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+.su-summary { margin-top: 14px; padding: 12px 16px; background: var(--surface-2); border-radius: 12px; font-size: 14.5px; line-height: 1.8; }
+.su-summary h5 { margin: 0 0 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.su-summary p { margin: 0 0 6px; } .su-summary p:last-child { margin: 0; }
+.su-foot { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.hot-tip .tls { display: flex; flex-wrap: wrap; gap: 0 14px; }
+@media (max-width: 1100px) { .su-layout { grid-template-columns: 340px minmax(0, 1fr); } .su-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .su-checks { grid-template-columns: 1fr; } }
+@media (max-width: 899px) {
+  .su-layout { display: block; }
+  .su-listbox { position: static; max-height: none; }
+  .su-items { overflow: visible; }
+  .su-host { position: fixed; inset: 0; z-index: 60; background: var(--bg); overflow: auto; transform: translateX(100%); transition: transform .22s ease; visibility: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .su-host.open { transform: none; visibility: visible; }
+  .su-panel { border: 0; border-radius: 0; min-height: 100%; padding: 0 14px 28px; }
+  .su-mbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; margin: 0 -14px; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .su-back { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 5px 14px 5px 10px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .su-nav { display: inline-flex; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); border-radius: 10px; width: 38px; height: 34px; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
+  .su-mbar .sp { flex: 1; }
+  .su-phead { margin-top: 12px; } .su-phead h4 { font-size: 22px; } .su-pright { margin-left: 0; }
+  .su-tile .v { font-size: 18px; }
+}
+/* ---------- shared: pattern status pill + HVQ/HVY legend key (hot card and "แพทเทิร์น" tab) ---------- */
+.su-pst { display: inline-block; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.55; white-space: nowrap; flex: none; vertical-align: 1px; }
+.su-pst.big { font-size: 14px; padding: 2px 14px; line-height: 1.55; vertical-align: baseline; }
+.su-pst-setup { background: var(--imp-bg); color: var(--imp-ink); }
+.su-pst-retest { background: color-mix(in srgb, #8a5cd0 16%, var(--surface)); color: color-mix(in srgb, #8a5cd0 70%, var(--ink)); }
+.su-pst-broke_out { background: var(--lead-bg); color: var(--lead-ink); }
+.su-hvk { display: inline-block; font-size: 9.5px; font-weight: 700; line-height: 1.35; padding: 0 5px; border-radius: 3px; border: 1px solid var(--ink-2); color: var(--ink-2); background: var(--surface); letter-spacing: .2px; }
+.su-hvk.y { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+
+/* ---------- tab "แพทเทิร์น": a screener table ---------- */
+.patx, #patsec { --su-pat: #d9730d; --su-pat-ink: color-mix(in srgb, #d9730d 70%, var(--ink)); --su-rt: #8a5cd0; --su-rt-bg: color-mix(in srgb, #8a5cd0 16%, var(--surface)); --su-rt-ink: color-mix(in srgb, #8a5cd0 70%, var(--ink)); }
+.pt-note { margin: 0 0 12px; padding: 10px 14px; background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; font-size: 13.5px; line-height: 1.7; }
+.pt-note b { font-weight: 600; }
+.pt-msg { padding: 22px; color: var(--ink-2); }
+.pt-near { padding: 10px 14px 12px; margin-bottom: 12px; }
+.pt-near[hidden] { display: none; }
+.pt-near-h { font-size: 13px; color: var(--muted); }
+.pt-near-h b { color: var(--ink); font-size: 14.5px; margin-right: 6px; }
+.pt-near-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.pt-nb { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 6px 10px; display: flex; flex-direction: column; gap: 0; min-width: 0; line-height: 1.5; }
+.pt-nb:hover { background: var(--surface-2); }
+.pt-nb .l1 { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.pt-nb .l1 b { font-size: 15px; }
+.pt-nb .pt-dnum { font-weight: 700; font-size: 13.5px; color: var(--imp-ink); }
+.pt-nb .l2 { font-size: 12.5px; color: var(--ink-2); }
+.pt-nb .l3 { font-size: 12px; color: var(--muted); }
+.pt-ctl { padding: 12px 14px; }
+.pt-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.pt-r + .pt-r { margin-top: 10px; }
+.pt-lbl { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.pt-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.pt-chip { border: 1px solid var(--line-2); background: transparent; border-radius: 999px; padding: 1px 11px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.pt-chip:hover { background: var(--surface-2); }
+.pt-chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.pt-chip i { font-style: normal; opacity: .7; margin-left: 5px; font-variant-numeric: tabular-nums; }
+.pt-chip.zero { opacity: .45; }
+.pt-link { border: 0; background: transparent; color: var(--imp-ink); font-weight: 500; font-size: 13px; padding: 2px 4px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.pt-gloss { margin: 10px 0 0; padding: 10px 14px; background: var(--surface-2); border-radius: 12px; font-size: 13px; color: var(--ink-2); display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; }
+.pt-gloss[hidden] { display: none; }
+.pt-gloss dt { font-weight: 600; color: var(--ink); } .pt-gloss dd { margin: 0; }
+.pt-seg button { padding: 4px 12px; white-space: nowrap; font-size: 13.5px; }
+.pt-sc { opacity: .65; }
+.pt-search { flex: 1 1 200px; max-width: 320px; min-width: 150px; }
+.pt-search input { width: 100%; border: 1px solid var(--line-2); background: var(--surface); border-radius: 10px; padding: 5px 12px; font-size: 14px; }
+.pt-search input::placeholder { color: var(--muted); }
+.pt-resultline { margin-left: auto; font-size: 13.5px; color: var(--ink-2); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pt-resultline b { color: var(--ink); font-weight: 700; }
+.pt-hotnote { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.pt-tbox { margin-top: 14px; overflow-x: auto; }
+table.pt-tbl { width: 100%; min-width: 980px; border-collapse: separate; border-spacing: 0; }
+.pt-tbl th { text-align: left; font-weight: 600; font-size: 12.5px; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
+.pt-tbl th.r, .pt-tbl td.r { text-align: right; }
+.pt-tbl th button { border: 0; background: transparent; padding: 0; font-weight: 600; font-size: 12.5px; color: inherit; display: inline-flex; gap: 4px; align-items: center; }
+.pt-tbl th button:hover { color: var(--ink); }
+.pt-tbl th button .ar { font-size: 10px; opacity: .35; }
+.pt-tbl th[aria-sort="ascending"] button, .pt-tbl th[aria-sort="descending"] button { color: var(--ink); }
+.pt-tbl th[aria-sort="ascending"] .ar, .pt-tbl th[aria-sort="descending"] .ar { opacity: 1; }
+.pt-tbl th small { font-weight: 400; color: var(--muted); margin-left: 3px; }
+.pt-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 15px; }
+.pt-tbl tr.pt-row { cursor: pointer; scroll-margin-top: 80px; }
+.pt-tbl tr.pt-row:hover td, .pt-tbl tr.pt-row[aria-expanded="true"] td { background: var(--surface-2); }
+.pt-tbl tr.pt-row:focus-visible { outline: 2px solid var(--imp); outline-offset: -2px; border-radius: 0; }
+.pt-tbl tr.pt-row[aria-expanded="true"] td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+.pt-tk { font-weight: 700; font-size: 15px; display: block; line-height: 1.35; }
+.pt-nm { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; max-width: 250px; }
+.pt-hotdot { display: inline-block; font-size: 11px; font-weight: 600; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: var(--weak-bg); color: var(--weak-ink); vertical-align: 1px; white-space: nowrap; }
+.pt-ptag { white-space: nowrap; font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 0 7px; line-height: 1.6; display: inline-block; }
+.pt-pill { display: inline-block; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.pt-dcell { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.pt-dv { font-weight: 600; min-width: 54px; text-align: right; }
+.pt-dbar { position: relative; width: 54px; height: 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); flex: none; }
+.pt-dbar i { position: absolute; top: -1px; height: 6px; border-radius: 3px; }
+.pt-dbar i.l { right: 50%; background: var(--imp); } .pt-dbar i.g { left: 50%; background: var(--lead); }
+.pt-dbar b { position: absolute; left: 50%; top: -3px; width: 2px; height: 10px; margin-left: -1px; background: var(--ink-2); border-radius: 1px; }
+.pt-spk { display: block; }
+.pt-spk .ln { fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-linejoin: round; }
+.pt-spk .pv { stroke: #d9730d; stroke-width: 1.2; stroke-dasharray: 3 2; }
+.pt-empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+.pt-empty .btn { margin-top: 8px; }
+tr.pt-dr > td { padding: 0; background: var(--bg); border-bottom: 1px solid var(--line-2); }
+.pt-panelwrap { padding: 12px; }
+.pt-why { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.pt-kbd { font-size: 12px; color: var(--muted); margin: 8px 2px 0; }
+.pt-kbd kbd { border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font: inherit; font-size: 11.5px; background: var(--surface); }
+.pt-foot { margin: 6px 2px 0; font-size: 12.5px; color: var(--muted); }
+.su-keys .su-hvk { margin-right: 2px; }
+@media (max-width: 1100px) { .pt-near-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+@media (max-width: 899px) {
+  .pt-near-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt-r > .pt-lbl { display: none; }
+  .pt-chip { font-size: 12.5px; padding: 0 9px; }
+  #pt-glossbtn { flex: 0 0 100%; text-align: left; padding: 0; }
+  .pt-search { max-width: none; flex-basis: 100%; }
+  .pt-resultline { margin-left: 0; width: 100%; }
+  .pt-seg { display: flex; flex-wrap: wrap; gap: 2px; }
+  .pt-gloss { grid-template-columns: 1fr; gap: 0; } .pt-gloss dd { margin-bottom: 6px; }
+  .pt-tbox { overflow: visible; }
+  table.pt-tbl { min-width: 0; display: block; }
+  .pt-tbl thead { display: none; }
+  .pt-tbl tbody { display: block; }
+  .pt-tbl tr.pt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .pt-tbl tr.pt-row:last-child { border-bottom: 0; }
+  .pt-tbl tr.pt-row td { display: block; padding: 0; border: 0; background: transparent !important; box-shadow: none !important; }
+  .pt-tbl tr.pt-row:hover, .pt-tbl tr.pt-row[aria-expanded="true"] { background: var(--surface-2); }
+  .pt-tkc { display: contents !important; }
+  .pt-tk { order: 1; flex: 1 1 0; min-width: 0; font-size: 16px; }
+  .pt-cst { order: 2; flex: none; margin-left: auto; }
+  .pt-nm { order: 3; flex: 0 0 100%; max-width: none; }
+  .pt-cpt { order: 4; flex: none; }
+  .pt-tbl td.n { order: 5; display: inline-flex !important; gap: 4px; align-items: baseline; font-size: 13.5px; margin-right: 4px; text-align: left !important; }
+  .pt-tbl td.n::before { content: attr(data-l); color: var(--muted); font-size: 12px; }
+  .pt-csp { display: none !important; }
+  .pt-cd .pt-dcell { gap: 6px; } .pt-cd .pt-dv { min-width: 0; } .pt-cd .pt-dbar { width: 36px; }
+  .pt-kbd { display: none; }
+}
+
+</style>
+<style>
+:root { --su-pat: #d9730d; --su-pat-ink: color-mix(in srgb, #d9730d 70%, var(--ink)); }
+main { padding-bottom: 60px; } .blk { margin-top: 28px !important; } [hidden] { display: none !important; }
+.back { color: var(--imp-ink); font-size: 14.5px; text-underline-offset: 3px; } .busy { color: var(--imp-ink); }
+h2 { font-size: 21px; margin: 0 0 4px; text-wrap: balance; } h2 small { font-size: 15px; font-weight: 400; color: var(--muted); }
+.lede { margin: 0 0 12px; color: var(--ink-2); font-size: 15.5px; max-width: 72ch; line-height: 1.65; }
+.foot { font-size: 13.5px; color: var(--muted); line-height: 1.7; max-width: 80ch; margin: 0; }
+.now { padding: 16px 18px; } .now p { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.65; } .now p.big { font-size: 19px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.it { border-top: 1px solid var(--line); } .it:first-child { border-top: 0; }
+.hd { display: grid; grid-template-columns: minmax(170px, 1.1fr) 1.6fr auto; gap: 6px 18px; align-items: center; width: 100%; padding: 14px 18px 8px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hd:hover { background: var(--surface-2); } .hd:focus-visible { outline: 2px solid var(--imp); outline-offset: -2px; }
+.hd b { font-size: 18px; font-weight: 600; } .sub2 { display: block; font-size: 13px; color: var(--muted); line-height: 1.45; } .px { text-align: right; font-size: 16px; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; } .tag { font-size: 12.5px; padding: 1px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); } .tag.g { background: var(--lead-bg); color: var(--lead-ink); } .tag.b { background: var(--imp-bg); color: var(--imp-ink); } .tag.r { background: var(--lag-bg); color: var(--lag-ink); }
+.pl { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; padding: 2px 18px 14px; } .pl div { padding: 0 14px; border-left: 1px solid var(--line); } .pl div:first-child { padding-left: 0; border-left: 0; }
+.pl dt { font-size: 13px; color: var(--muted); } .pl dd { margin: 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.35; } .pl dd small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); } .pl .done dd { color: var(--lead-ink); } .pl .cut dd { color: var(--lag-ink); } .pl dd small, .pl .cut dd small, .pl .done dd small { color: var(--ink-2); }
+.cup { margin: 0 18px 14px; padding: 10px 14px; background: var(--surface-2); border-radius: 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.65; } .cup b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pn { padding: 0 18px 18px; } .ch { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: var(--muted); } .ch .seg button { padding: 4px 13px; font-size: 13px; } .ch .m i { display: inline-block; width: 14px; border-top: 2px solid; vertical-align: middle; margin-right: 5px; } .ch a { color: var(--imp-ink); }
+svg.chart { width: 100%; display: block; margin-top: 4px; } svg text { font-family: inherit; } .su-readout { margin: 6px 0 0; }
+.none { padding: 16px 18px; margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.sell { margin: 0; padding: 14px 18px 14px 40px; font-size: 15px; line-height: 1.75; color: var(--ink-2); } .sell b { color: var(--ink); font-weight: 600; }
+.rk { list-style: none; margin: 0; padding: 0; } .rk li { border-top: 1px solid var(--line); } .rk li:first-child { border-top: 0; }
+.rk button { display: grid; grid-template-columns: 34px minmax(150px, 230px) 1fr; gap: 2px 14px; width: 100%; padding: 14px 18px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; } .rk button:hover { background: var(--surface-2); } .rk button:focus-visible { outline: 2px solid var(--imp); outline-offset: -2px; }
+.rk .no { font-size: 22px; font-weight: 600; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; } .rk b { font-size: 18px; font-weight: 600; } .rk .act { display: block; font-size: 14px; line-height: 1.5; color: var(--ink-2); } .rk .buy { color: var(--lead-ink); font-weight: 600; }
+.rk .why { font-size: 15px; line-height: 1.6; color: var(--ink-2); } .rk .why > span { display: block; } .rk .why i { font-style: normal; color: var(--muted); }
+@media (max-width: 719px) { .rk button { grid-template-columns: 26px 1fr; padding: 14px; } .rk .why { grid-column: 2; } .hd { grid-template-columns: 1fr auto; padding: 14px 14px 8px; } .hd .tags { grid-column: 1 / -1; } .px { grid-column: 2; grid-row: 1; } .pl { grid-template-columns: 1fr 1fr; padding: 4px 14px 14px; gap: 10px 0; } .pl div { padding: 0; border: 0; } .cup { margin: 0 14px 14px; } .pn { padding: 0 14px 16px; } .now, .none { padding: 14px; } .sell { padding: 12px 14px 12px 34px; } }
+
+/* ---- stocks are tabs across the top, one stock open below, the plan beside the chart ---- */
+:root { color-scheme: light dark; --ok: light-dark(#137a43, #2fb56e); --wait: light-dark(#1b5fc4, #5a9df5); --hold: light-dark(#9a5b00, #e0a23a); --last: light-dark(#5d6470, #8f98a6); --run: light-dark(#6b46b8, #a98be8); --on: light-dark(#fff, #0b0f14); }
+:root { --bg: light-dark(#dfe5e1, #0b100e); --surface: light-dark(#fff, #1c2522); --surface-2: light-dark(#edf2ef, #2a3632); --list: light-dark(#cfd8d3, #131a18); --line: light-dark(#cbd6d0, #34423d); --line-2: light-dark(#a9b9b1, #4b5d56); --ink: light-dark(#0f1a16, #f1f6f3); --ink-2: light-dark(#3d4c46, #c6d3cd); --muted: light-dark(#55665f, #98a9a2); --pick: light-dark(#0f1a16, #f3c94b); --pick-ink: light-dark(#fff, #17130a); }
+.mk { margin: 18px 0 14px; font-size: 16px; line-height: 1.6; color: var(--ink-2); } .mk b { color: var(--ink); font-size: 20px; font-weight: 600; display: block; }
+.st { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--on); background: var(--last); white-space: nowrap; } .st.ok { background: var(--ok); } .st.wait { background: var(--wait); } .st.hold { background: var(--hold); } .st.run { background: var(--run); }
+.go { cursor: pointer; font: inherit; color: inherit; text-align: left; transition: background-color .15s; } .go:focus-visible { outline: 3px solid var(--wait); outline-offset: 2px; }
+.dt { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; } .dt .pl { padding: 14px 20px; border-top: 1px solid var(--line); } .dt .cup { margin: 0 20px 16px; } .dt .pn { padding: 0 20px 14px; }
+.dh { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 18px 20px 12px; } .dh h2 { font-size: 28px; line-height: 1.15; margin: 0; } .dh .nm { font-size: 14.5px; color: var(--ink-2); line-height: 1.45; } .dh .pr { margin-left: auto; text-align: right; font-size: 22px; font-weight: 600; line-height: 1.25; } .dh .pr small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.do { margin: 0 20px 14px; font-size: 18px; font-weight: 600; line-height: 1.5; } .rs { padding: 14px 20px 6px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 78px 1fr; gap: 4px 12px; font-size: 15.5px; line-height: 1.65; margin: 0; } .rs dt { color: var(--muted); } .rs dd { margin: 0; } .dt .tags { padding: 8px 20px 16px; }
+.more { margin-top: 26px; } .more details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; } .more summary { cursor: pointer; padding: 12px 18px; font-weight: 600; font-size: 16px; } .more summary:hover { background: var(--surface-2); border-radius: 12px; } .more .foot, .more .lede { padding: 0 18px 14px; } .more h2 { display: none; } .more .card { border: 0; box-shadow: none; background: transparent; } .more .blk { margin: 0 !important; }
+.gh { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 500; }
+.go .n { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; } .go b { font-size: 17px; font-weight: 600; } .go small { display: block; color: var(--ink-2); line-height: 1.4; }
+.vb .go[aria-current] { background: var(--pick); border-color: var(--pick); color: var(--pick-ink); } .vb .go[aria-current] :is(.n, small, .num) { color: inherit; }
+.again ul { list-style: none; margin: 4px 0; padding: 0; } .again li { display: grid; grid-template-columns: 74px 84px 1fr; gap: 0 10px; } .again .open b, .again .open > span:last-child { color: var(--imp-ink); } .again .yes b, .again .yes > span:last-child { color: var(--lead-ink); font-weight: 600; } .again .gone, .again .gone b { color: var(--muted); }
+/* colour means one thing everywhere: green = can act, blue = wait for a price, amber = a snag, red = do not */
+.msg { margin: 8px 0; padding: 7px 12px; border-radius: 8px; font-size: 15px; line-height: 1.55; color: var(--ink); } .msg b { font-weight: 600; } .msg.ok { background: color-mix(in srgb, var(--ok) 26%, var(--surface)); } .msg.wait { background: color-mix(in srgb, var(--wait) 26%, var(--surface)); } .msg.bad { background: color-mix(in srgb, var(--lag) 30%, var(--surface)); } .msg.off { background: var(--surface); color: var(--ink-2); } .msg.off b { color: var(--ink-2); }
+.good { color: var(--lead-ink); } .warn { color: light-dark(#7d4900, #efb95c); } .stop { color: var(--lag-ink); font-weight: 600; } .do.ok, .do.ok .num { color: var(--lead-ink); } .do.wait .num { color: var(--imp-ink); } .do.hold { color: light-dark(#7d4900, #efb95c); } .rs .g { color: var(--lead-ink); font-weight: 600; } .rs .x { color: light-dark(#7d4900, #efb95c); font-weight: 600; } .rs dd.x { font-weight: 400; }
+.how { margin: -8px 20px 14px; font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 75ch; } .setups { margin: 0; padding: 0 18px 14px; font-size: 15px; line-height: 1.6; } .setups dt { font-weight: 600; margin-top: 8px; } .setups dd { margin: 0; color: var(--ink-2); max-width: 75ch; }
+.vb .strip { background: var(--list); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-wrap: wrap; gap: 12px 22px; position: sticky; top: var(--stk-nav-h, 0px); z-index: 5; } .vb .grp { display: grid; gap: 6px; align-content: start; } .vb .grp > div { display: flex; flex-wrap: wrap; gap: 7px; } .vb .gh { padding: 0; } .vb .go { min-width: 92px; min-height: 50px; padding: 6px 13px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); } .vb .go:hover { background: var(--surface-2); border-color: var(--ink-2); } .vb .go .n { font-size: 13.5px; margin-right: 5px; } .vb .go small { font-size: 13px; }
+.vb .dt { margin-top: 14px; } .vb .two { display: grid; grid-template-columns: minmax(0, 1fr) 250px; border-top: 1px solid var(--line); } .vb .two .pn { padding-top: 14px; } .vb .two .pl { display: block; border-top: 0; border-left: 1px solid var(--line); padding: 6px 20px; } .vb .two .pl div { border: 0; border-bottom: 1px solid var(--line); padding: 11px 0; } .vb .two .pl div:last-child { border-bottom: 0; }
+@media (min-width: 821px) and (max-height: 760px) { .vb .strip { position: static; } }
+@media (max-width: 820px) { .how { margin: -6px 14px 12px; }
+  .dh { padding: 14px 14px 10px; } .dh h2 { font-size: 25px; } .do { margin: 0 14px 12px; font-size: 17px; } .dt .pl { padding: 12px 14px; } .dt .pn { padding: 0 14px 12px; } .rs { padding: 12px 14px 4px; grid-template-columns: 62px 1fr; } .dt .tags { padding: 8px 14px 14px; } .dt .cup { margin: 0 14px 14px; }
+  .vb .strip { flex-wrap: nowrap; overflow-x: auto; padding: 9px; gap: 14px; border-radius: 0; margin: 0 -16px; border-width: 1px 0; } .vb .grp > div { flex-wrap: nowrap; } .vb .gh { white-space: nowrap; } .vb .two { display: block; } .vb .two .pn { padding-top: 12px; } .vb .two .pl { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; padding: 4px 14px; gap: 0 14px; }
+</style>
+</head>
+<body>
+<script src="nav.js" data-current="picks"></script>
+<header class="top"><div class="wrap">
+  <div class="headrow"><h1>น่าดูวันนี้</h1></div>
+  <p class="sub" id="sub" aria-live="polite"></p>
+</div></header>
+<main class="wrap" id="main"></main>
+<script>
+/* Shared data layer: every design uses this, so the rules stay the same whatever the page looks like. */
+window.Taste = (() => {
+  const V = { like: 'ชอบ', watch_breakout: 'รอทะลุ', reject: 'ไม่เอา', skip_unclear: 'มองไม่ออก' }; let D, A;
+  const NAME = { asked_opinion: 'ถามความเห็นไว้', no_answer: 'ยังไม่ได้พูดถึง', watch_pattern: 'รอแพทเทิร์น', reject_soft: 'ไม่เอา', skip_group: 'ข้าม (กลุ่ม)', skip_story: 'ข้าม (เรื่องธุรกิจ)', skip_theme: 'ข้าม (ธีม)' };
+  const j = async (u, o) => { const r = await fetch(u, o), b = await r.json(); if (!r.ok) throw Error(b.error || r.status); return b; };
+  const post = async (u, b) => { A = await j(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); return A; };
+  const pivot = s => (s.short && s.short.pivot) || s.setup.pivot || null;
+  return {
+    VERDICTS: V, verdictName: v => V[v] || NAME[v] || v, pivot,
+    async load() { [D, A] = await Promise.all([j('/data.json'), j('/api/state')]); return this; },
+    get asof() { return D.asof; }, get sandbox() { return A.sandbox; }, get stocks() { return D.stocks; }, get levels() { return D.levels; }, get mcyc() { return D.mcyc || {}; },
+    find: t => D.stocks.find(s => s.t === t), answer: t => A.answers[t] || null,
+    /* week's queue in ranked order; todo = not answered yet */
+    queue() { const p = new Set(this.picks()); return D.stocks.filter(s => s.in_queue && !p.has(s)).sort((a, b) => a.order - b.order); },   /* already liked / waiting: has its own tab, never asked again */
+    /* guesses made before the answer, scored: [right, scored]; like level is right on like or wait, no level on no / unclear, maybe is not scored */
+    score() { const L = D.stocks.filter(s => s.ai && s.ai.pick !== 'maybe' && this.fresh(s.t)), yes = s => ['like', 'watch_breakout', 'watch_pattern'].includes(A.answers[s.t].verdict); return [L.filter(s => yes(s) === (s.ai.pick === 'like')).length, L.length]; }, todo() { return this.queue().filter(s => !this.done(s)); },
+    /* answered for this week's lists? An older answer stays visible but the stock is asked again */
+    fresh: t => { const a = A.answers[t]; return a && a.date >= D.round && !['no_answer', 'asked_opinion'].includes(a.verdict) ? a : null; }, get shortFresh() { return D.short_date >= D.round; },
+    done(s) { return !!(this.fresh(s.t) || (s.short && this.shortFresh)); },
+    /* % still to go to the breakout price; negative = already above it; null = no high above the price */
+    away: s => pivot(s) ? (pivot(s) / s.close - 1) * 100 : null,
+    /* picks: the user's shortlist file + anything answered like / watch on the page, nearest breakout first, no pivot last */
+    picks() { return D.stocks.filter(s => { const a = A.answers[s.t]; return a ? ['like', 'watch_breakout', 'watch_pattern'].includes(a.verdict) : !!s.short; }).sort((a, b) => (this.away(a) ?? 1e9) - (this.away(b) ?? 1e9)); },
+    save: (t, verdict, reason) => post('/api/answer', { ticker: t, verdict, reason: reason || '' }), undo: t => post('/api/undo', { ticker: t }),
+    results: () => j('/api/results'), market: () => j('/api/market'), backtest: () => j('/backtest.json'),
+    grade: t => ((A.grades || {})[t] || {}).grade || null, setGrade: (t, grade) => post('/api/grade', { ticker: t, grade }),
+    thaiDate: d => { const m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'], [y, k, n] = d.split('-').map(Number); return `${n} ${m[k - 1]} ${y + 543}`; }
+  };
+})();
+
+</script>
+<script>
+/* Candle chart of the board's "แพทเทิร์น" tab, copied from ../../web/us_board_template.html (SUX) and cut down to what this page draws.
+   drawChart(view, svg, {usd}): view = {px, unit, log, bars:{d,o,h,l,c,v,v50}, mas:[{c,v}], lines:[{v,c,t,dash}], shape: {lines, curves, boxes, levels, marks} drawn over the candles, or null, split: a date: the bars after it are shaded} */
+const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'], MINUS = '−';
+const SUX = (() => {
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* Thai is wrapped per space-separated phrase (no dictionary segmenter: it mis-splits loanwords) */
+  const T = x => { x = String(x); return (/^\s/.test(x) ? ' ' : '') + x.split(' ').filter(Boolean).map(w => w.length > 26 ? esc(w) : '<span style="white-space:nowrap">' + esc(w) + '</span>').join(' ') + (/\s$/.test(x) ? ' ' : ''); };
+  const fd = d => { if (!d) return ''; const p = d.split('-'); return (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + String((+p[0] + 543) % 100); };
+  const fs = (v, d = 1) => (v > 0 ? '+' : v < 0 ? MINUS : '') + Math.abs(v).toFixed(d) + '%';
+  const fvol = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'K' : String(Math.round(v));
+  const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+  /* price without a currency sign (the chart axis tags never carry one) */
+  const fc = (v, usd) => v == null ? '–' : (usd ? v.toFixed(2) : (Math.abs(v) < 100 ? v.toFixed(2) : v.toFixed(1)));
+  /* o: { showShape, SR, usd, patPivot } -> geo for the crosshair, or null when the box is hidden */
+  function spline(pp) {
+    if (pp.length < 2) return '';
+    let d = 'M' + pp[0][0].toFixed(1) + ',' + pp[0][1].toFixed(1);
+    for (let i = 0; i < pp.length - 1; i++) {
+      const p0 = pp[i - 1] || pp[i], p1 = pp[i], p2 = pp[i + 1], p3 = pp[i + 2] || p2;
+      d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ',' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ',' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+    }
+    return d;
+  }
+  function drawChart(r, svg, o) {
+    const wrap = svg.parentNode; if (!wrap.getClientRects().length) return null;
+    const s = null, b = r.bars, n = b.c.length, SR = o.SR || {}, VOLX = SR.vol_breakout_x != null ? SR.vol_breakout_x : 1.4, usd = !!o.usd, showShape = o.showShape;
+    const pPiv = null;
+    const W = Math.max(280, Math.round(wrap.clientWidth)), small = W < 560;
+    const PH = Math.round(Math.max(250, Math.min(430, W * 0.52, innerHeight * 0.34))), VH = Math.round(PH * 0.18), GAP = 18, AX = 22;
+    /* zoom: svg._view = [first bar, end bar) set by a mouse drag over a range, the wheel or a pinch in bindZoom; a new stock starts at the full year */
+    if (svg._vr !== r) { svg._vr = r; svg._view = null; svg._hist = []; }
+    const V = svg._view || [0, n], a = Math.max(0, Math.min(n - 2, V[0])), z = Math.max(a + 2, Math.min(n, V[1])), zoomed = a > 0 || z < n, atEnd = z === n;
+    const Ht = PH + GAP + VH + AX, L = 6, R = small ? 56 : 116, step = (W - L - R) / (z - a);
+    const X = i => L + (i - a + 0.5) * step;
+    const fp = v => fc(v, usd);
+    const vh = b.h.slice(a, z), vl = b.l.slice(a, z);
+    let hi = Math.max(...vh, s && atEnd ? s.zone_hi : 0), lo = Math.min(...vl, s && atEnd ? s.stop : 1e12);
+    const showR2 = s && s.r2 <= Math.max(...vh) * 1.07;
+    if (showR2) hi = Math.max(hi, s.r2);
+    const showPP = pPiv && (!s || Math.abs(pPiv / s.pivot - 1) > 0.004) && pPiv >= lo * 0.9 && pPiv <= hi * 1.1;
+    if (showPP && atEnd) { hi = Math.max(hi, pPiv); lo = Math.min(lo, pPiv); }
+    const LV = r.lines.filter(l => l.v >= lo * 0.8 && l.v <= hi * 1.18);
+    LV.forEach(l => { hi = Math.max(hi, l.v); lo = Math.min(lo, l.v); });
+    const SH = r.shape || null;
+    if (SH) {
+      const ps = [];
+      const inW = (d0, d1) => !zoomed || ((d1 || d0) >= b.d[a] && d0 <= b.d[z - 1]);   /* zoomed: only the shape inside the window sets the price range */
+      (SH.lines || []).forEach(l => l.forEach(p => { if (inW(p[0])) ps.push(p[1]); })); (SH.curves || []).forEach(l => l.forEach(p => { if (inW(p[0])) ps.push(p[1]); }));
+      (SH.boxes || []).forEach(x => { if (inW(x[0], x[1])) ps.push(x[2], x[3]); }); (SH.levels || []).forEach(x => { if (inW(x[0], x[1])) ps.push(x[2]); }); (SH.marks || []).forEach(x => { if (inW(x[0])) ps.push(x[1]); });
+      const lo0 = lo, hi0 = hi; ps.forEach(v => { if (v >= lo0 * 0.85 && v <= hi0 * 1.15) { hi = Math.max(hi, v); lo = Math.min(lo, v); } });
+    }
+    const span = hi - lo; if (r.log) { hi *= 1.03; lo *= 0.94; } else { hi += span * 0.03; lo -= span * 0.11; }
+    const f = r.log ? Math.log : v => v, Y = v => 8 + (f(hi) - f(v)) / (f(hi) - f(lo)) * (PH - 12);
+    const rtc = s && s.status === 'failed' ? 'var(--lag)' : (s && s.status === 'retest' ? 'var(--su-rt)' : 'var(--lead)');
+    let g = '';
+    const ln = (x1, y1, x2, y2, st) => '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" style="' + st + '"/>';
+    const txt = (x, y, t, st, anchor) => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + (anchor || 'start') + '" style="' + st + '">' + t + '</text>';
+    const halo = 'paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round;';
+    const tags = [{ v: r.px, c: 'var(--ink)', t: fp(r.px), solid: true }];
+    if (s) tags.push({ v: s.zone_hi, c: 'var(--lead)', t: (small ? '' : 'ซื้อถึง ') + fp(s.zone_hi) }, { v: s.pivot, c: 'var(--lead)', t: (small ? '' : 'Pivot ') + fp(s.pivot) }, { v: s.stop, c: 'var(--lag)', t: (small ? '' : 'Stop ') + fp(s.stop) });
+    if (showPP) tags.push({ v: pPiv, c: '#c0620a', t: (small ? '' : 'แพท ') + fp(pPiv) });
+    if (showR2 && s.r2 >= lo && s.r2 <= hi) tags.push({ v: s.r2, c: 'var(--ink-2)', t: (small ? '' : '2R ') + fp(s.r2) });
+    LV.forEach(l => tags.push({ v: l.v, c: l.c, t: (small ? '' : l.t + ' ') + fp(l.v) }));
+    const rawStep = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const nst = [1, 2, 2.5, 5, 10].map(m => m * mag).find(x => x >= rawStep) || 10 * mag;
+    const grid = []; if (r.log) { for (let k = Math.floor(Math.log10(lo)); k <= Math.log10(hi); k++) (hi / lo > 12 ? [1, 2, 5] : [1, 1.5, 2, 3, 4, 5, 7]).forEach(m => { const v = m * Math.pow(10, k); if (v >= lo && v <= hi) grid.push(v); }); }
+    else for (let v = Math.ceil(lo / nst) * nst; v <= hi; v += nst) grid.push(v);
+    for (const v of grid) {
+      const y = Y(v); g += ln(L, y, W - R, y, 'stroke:var(--line);stroke-width:1');
+      if (!tags.some(t => Math.abs(Y(t.v) - y) < 12)) g += txt(W - R + 6, y + 4, fp(v), 'font-size:11px;fill:var(--muted)');
+    }
+    /* everything drawn on the bars is clipped to the plot, so a zoomed chart never spills over the price axis */
+    const cid = 'suc' + (++CLIPN);
+    g += '<defs><clipPath id="' + cid + '"><rect x="' + L + '" y="0" width="' + (W - R - L) + '" height="' + PH + '"/></clipPath>' +
+      '<clipPath id="' + cid + 'v"><rect x="' + L + '" y="' + (PH + GAP) + '" width="' + (W - R - L) + '" height="' + VH + '"/></clipPath></defs><g clip-path="url(#' + cid + ')">';
+    const bs = s ? Math.max(0, s.base_start_i) : 0, be = s ? ((s.bo_i != null && s.bo_i >= 0) ? s.bo_i : n - 1) : 0;
+    if (s) {
+      if (be > bs) g += '<rect x="' + (X(bs) - step / 2).toFixed(1) + '" y="' + Y(s.base_high).toFixed(1) + '" width="' + ((be - bs + 1) * step).toFixed(1) + '" height="' + (Y(s.base_low) - Y(s.base_high)).toFixed(1) + '" rx="3" style="fill:color-mix(in srgb,var(--imp) 12%,transparent);stroke:var(--imp);stroke-width:1;stroke-dasharray:2 3"/>';
+      const px0 = Math.max(0, s.pivot_i);
+      g += '<rect x="' + X(px0).toFixed(1) + '" y="' + Y(s.zone_hi).toFixed(1) + '" width="' + Math.max(0, W - R - X(px0)).toFixed(1) + '" height="' + (Y(s.pivot) - Y(s.zone_hi)).toFixed(1) + '" style="fill:color-mix(in srgb,var(--lead) 20%,transparent)"/>';
+      g += ln(X(px0), Y(s.pivot), W - R, Y(s.pivot), 'stroke:var(--lead);stroke-width:1.6');
+      g += ln(L, Y(s.stop), W - R, Y(s.stop), 'stroke:var(--lag);stroke-width:1.4;stroke-dasharray:6 4');
+      if (showR2 && s.r2 >= lo && s.r2 <= hi) g += ln(L, Y(s.r2), W - R, Y(s.r2), 'stroke:var(--ink-2);stroke-width:1;stroke-dasharray:1 4');
+    }
+    if (showPP) g += ln(L, Y(pPiv), W - R, Y(pPiv), 'stroke:#d9730d;stroke-width:1.2;stroke-dasharray:2 3;opacity:.9');
+    const cutI = r.split ? b.d.indexOf(r.split) : -1;
+    if (cutI >= 0 && cutI < z - 1) { const x = Math.max(L, X(cutI) + step / 2); g += '<rect x="' + x.toFixed(1) + '" y="0" width="' + (W - R - x).toFixed(1) + '" height="' + PH + '" style="fill:var(--imp);fill-opacity:.1"/>' + ln(x, 0, x, PH, 'stroke:var(--imp);stroke-width:1.5;stroke-dasharray:4 3'); }
+    const bw = Math.max(1.2, step * 0.62);
+    for (let i = a; i < z; i++) {
+      const up = b.c[i] >= b.o[i], col = up ? 'var(--pos)' : 'var(--neg)', x = X(i), yo = Y(b.o[i]), yc = Y(b.c[i]);
+      g += ln(x, Y(b.h[i]), x, Y(b.l[i]), 'stroke:' + col + ';stroke-width:1');
+      g += '<rect x="' + (x - bw / 2).toFixed(1) + '" y="' + Math.min(yo, yc).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, Math.abs(yo - yc)).toFixed(1) + '" style="fill:' + (up ? 'var(--surface)' : col) + ';stroke:' + col + ';stroke-width:1"/>';
+    }
+    let pts;
+    r.mas.forEach(m => { pts = []; for (let i = a; i < z; i++) if (m.v[i] != null && m.v[i] >= lo && m.v[i] <= hi) pts.push(X(i).toFixed(1) + ',' + Y(m.v[i]).toFixed(1)); g += '<polyline points="' + pts.join(' ') + '" style="fill:none;stroke:' + m.c + ';stroke-width:1.5;opacity:.9"/>'; });
+    LV.forEach(l => { g += ln(L, Y(l.v), W - R, Y(l.v), 'stroke:' + l.c + ';stroke-width:1.5;stroke-dasharray:' + l.dash); });
+    if (SH) {
+      const AC = 'var(--su-pat)', ACI = 'var(--su-pat-ink)';
+      const ix = d => { if (d < b.d[0]) return -1; const k = b.d.indexOf(d); if (k >= 0) return k; const j = b.d.findIndex(x => x >= d); return j < 0 ? n - 1 : j; };
+      const sx = d => { const k = ix(d); return k < 0 ? X(0) - step / 2 : X(k); };
+      const sy = v => Math.min(PH - 4, Math.max(8, Y(v)));
+      const fym = d => { const q = d.split('-'); return MONTHS[+q[1] - 1] + ' ' + String((+q[0] + 543) % 100); };
+      const cands = [];
+      let gs = '';
+      (SH.curves || []).forEach(l => {
+        const pp = l.map(p => [sx(p[0]), sy(p[1])]);
+        gs += '<path d="' + spline(pp) + '" style="fill:none;stroke:' + AC + ';stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>';
+        l.forEach((p, i) => {
+          if (!p[2]) return;   /* a dot and a label only where the point is named */
+          const k = ix(p[0]);
+          if (k >= 0) gs += '<circle cx="' + pp[i][0].toFixed(1) + '" cy="' + pp[i][1].toFixed(1) + '" r="3" style="fill:' + AC + ';stroke:var(--surface);stroke-width:1"/>';
+          cands.push({ pri: k < a ? 0 : 1, x: pp[i][0], y: pp[i][1], t: k < a ? '← ' + p[2] + ' ' + fym(p[0]) : p[2], edge: k < a });
+        });
+      });
+      (SH.lines || []).forEach(l => {
+        const pp = l.map(p => [sx(p[0]), sy(p[1])]);
+        gs += '<polyline points="' + pp.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ') + '" style="fill:none;stroke:' + AC + ';stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>';
+        l.forEach((p, i) => {
+          const k = ix(p[0]);
+          if (k >= 0) gs += '<circle cx="' + pp[i][0].toFixed(1) + '" cy="' + pp[i][1].toFixed(1) + '" r="3" style="fill:' + AC + ';stroke:var(--surface);stroke-width:1"/>';
+          if (p[2]) cands.push({ pri: k < a ? 0 : 1, x: pp[i][0], y: pp[i][1], t: k < a ? '← ' + p[2] + ' ' + fym(p[0]) : p[2], edge: k < a });
+        });
+      });
+      (SH.boxes || []).forEach(bx => {
+        const x0 = Math.max(L, sx(bx[0]) - (ix(bx[0]) < 0 ? 0 : step / 2)), x1 = sx(bx[1]) + step / 2, y0 = sy(bx[3]), y1 = sy(bx[2]);
+        gs += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + Math.max(2, x1 - x0).toFixed(1) + '" height="' + Math.max(2, y1 - y0).toFixed(1) + '" rx="2" style="fill:' + AC + ';fill-opacity:.09;stroke:' + AC + ';stroke-width:1.3"/>';
+        if (bx[4]) cands.push({ pri: 2, x: x0, y: y0, t: bx[4], box: true, w: x1 - x0 });
+      });
+      (SH.levels || []).forEach(lv => {
+        const k0 = ix(lv[0]), x0 = sx(lv[0]), x1 = sx(lv[1]) + step / 2, y = sy(lv[2]);
+        gs += ln(x0, y, x1, y, 'stroke:' + AC + ';stroke-width:1.8;stroke-dasharray:7 3');
+        if (lv[3]) cands.push({ pri: k0 < a ? 0 : 3, x: Math.max(L, x0), y: y, t: k0 < a ? '← ' + lv[3] + ' ' + fym(lv[0]) : lv[3], edge: k0 < a, lvl: true });
+      });
+      (SH.marks || []).forEach(m => {
+        const k = ix(m[0]), x = sx(m[0]), y = sy(m[1]);
+        gs += '<path d="M' + x.toFixed(1) + ',' + (y - 6).toFixed(1) + ' l5,6 l-5,6 l-5,-6 z" style="fill:' + AC + ';stroke:var(--surface);stroke-width:1.2"/>';
+        if (m[2] && !(SH.levels || []).some(lv => lv[3] === m[2] && ix(lv[0]) < a)) cands.push({ pri: k < a ? 0 : 1, x, y, t: k < a ? '← ' + m[2] + ' ' + fym(m[0]) : m[2], edge: k < a });
+      });
+      g += gs;
+      /* labels: highest priority first, a label that would collide with another one is dropped */
+      const rects = [];
+      if (s && s.bo_i != null && s.bo_i >= a && s.bo_i < z) { const bx0 = X(s.bo_i), byh = Y(b.h[s.bo_i]); rects.push({ x1: bx0 - 50, x2: bx0 + 50, y1: byh - 42, y2: byh - 2 }); }   /* room for the breakout label drawn later */
+      cands.sort((a, c) => a.pri - c.pri);
+      cands.forEach(c => {
+        const w = c.t.length * 6.1 + 4, h0 = 13;
+        let opts;
+        if (c.edge) opts = [{ x: L + 3, y: c.y - 6, a: 'start' }, { x: L + 3, y: c.y + 16, a: 'start' }];
+        else if (c.box) opts = [{ x: Math.max(L + 3, c.x + 2), y: c.y - 5, a: 'start' }, { x: Math.max(L + 3, c.x + 2), y: c.y + 14, a: 'start' }];
+        else if (c.lvl) opts = [{ x: c.x + 4, y: c.y - 5, a: 'start' }, { x: c.x + 4, y: c.y + 14, a: 'start' }];
+        else opts = [{ x: c.x + 8, y: c.y - 7, a: 'start' }, { x: c.x - 8, y: c.y - 7, a: 'end' }, { x: c.x + 8, y: c.y + 15, a: 'start' }, { x: c.x - 8, y: c.y + 15, a: 'end' }];
+        for (const op of opts) {
+          const x1 = op.a === 'start' ? op.x : op.x - w, bx = { x1, x2: x1 + w, y1: op.y - h0 + 2, y2: op.y + 3 };
+          if (bx.x1 < L || bx.x2 > W - R || bx.y1 < 2 || bx.y2 > PH - 2) continue;
+          if (rects.some(q => !(q.x2 < bx.x1 || q.x1 > bx.x2 || q.y2 < bx.y1 || q.y1 > bx.y2))) continue;
+          rects.push(bx);
+          g += txt(op.x, op.y, esc(c.t), halo + 'font-size:11px;font-weight:700;fill:' + ACI, op.a);
+          break;
+        }
+      });
+    }
+    g += '</g>';
+    tags.sort((p, c) => Y(p.v) - Y(c.v));
+    let lastY = -99;
+    tags.filter(t => t.v >= lo && t.v <= hi).forEach(t => {
+      let y = Y(t.v); if (y - lastY < 15) y = lastY + 15; lastY = y;
+      g += '<rect x="' + (W - R + 1) + '" y="' + (y - 8).toFixed(1) + '" width="' + (R - 2) + '" height="16" rx="3" style="fill:' + (t.solid ? 'var(--ink)' : t.c) + '"/>' + txt(W - R + R / 2, y + 4, t.t, 'font-size:11px;font-weight:700;fill:' + (t.solid ? 'var(--surface)' : '#fff'), 'middle');
+    });
+    /* volume panel (+ a strip of head room for the HVQ / HVY tags) */
+    const hvl = (b.hv || []).filter(q => q[0] >= a && q[0] < z), HVH = hvl.length ? 14 : 0;
+    const vy0 = PH + GAP, vmax = Math.max(...b.v.slice(a, z)) * 1.05, VY = v => vy0 + VH - (v / vmax) * (VH - HVH);
+    g += ln(L, vy0 + VH, W - R, vy0 + VH, 'stroke:var(--line-2)');
+    g += txt(L + 2, vy0 + 9, 'วอลุ่ม', 'font-size:10.5px;fill:var(--muted)');
+    g += '<g clip-path="url(#' + cid + 'v)">';
+    for (let i = a; i < z; i++) {
+      const hot = b.v50[i] && b.v[i] >= VOLX * b.v50[i], up = b.c[i] >= b.o[i], col = hot ? 'var(--imp)' : (up ? 'var(--pos)' : 'var(--neg)');
+      g += '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + VY(b.v[i]).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0.5, vy0 + VH - VY(b.v[i])).toFixed(1) + '" style="fill:' + col + ';opacity:' + (hot ? 1 : 0.38) + '"/>';
+    }
+    pts = []; for (let i = a; i < z; i++) if (b.v50[i] != null) pts.push(X(i).toFixed(1) + ',' + VY(b.v50[i]).toFixed(1));
+    g += '<polyline points="' + pts.join(' ') + '" style="fill:none;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3;opacity:.8"/></g>';
+    g += txt(W - R + 6, vy0 + 9, fvol(vmax / 1.05), 'font-size:10.5px;fill:var(--muted)');
+    if (b.v50[z - 1]) g += txt(W - R + 6, Math.min(vy0 + VH - 2, VY(b.v50[z - 1]) + 4), 'เฉลี่ย', 'font-size:10px;fill:var(--ink-2)');
+    if (s && s.bo_i != null && s.bo_i >= a && s.bo_i < z) {
+      const x = X(s.bo_i), top = VY(b.v[s.bo_i]);
+      g += '<circle cx="' + x.toFixed(1) + '" cy="' + Math.max(vy0 + 4, top - 6).toFixed(1) + '" r="3.5" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>';
+      const ax = x > W - R - 110 ? 'end' : 'start';
+      g += txt(ax === 'end' ? x - 8 : x + 8, Math.max(vy0 + 12, top - 3), 'วันทะลุ ' + (s.bo_vol != null ? s.bo_vol.toFixed(1) + '×' : ''), halo + 'font-size:10.5px;font-weight:600;fill:var(--ink)', ax);
+    }
+    /* HVQ / HVY tags above the volume bar of that day; a year is long, so a colliding HVQ gives way to HVY and to the earlier tag */
+    if (hvl.length) {
+      const tw = 24, th = 12, taken = [];
+      hvl.slice().sort((a, c) => c[1] - a[1] || b.v[c[0]] - b.v[a[0]]).forEach(q => {
+        const i = q[0], x = Math.min(W - R - tw / 2, Math.max(L + tw / 2, X(i))), y = Math.max(vy0 + 2, VY(b.v[i]) - th - 3), box = { x1: x - tw / 2 - 1, x2: x + tw / 2 + 1, y1: y - 1, y2: y + th + 1 };
+        if (taken.some(t => !(t.x2 < box.x1 || t.x1 > box.x2 || t.y2 < box.y1 || t.y1 > box.y2))) return;
+        taken.push(box);
+        const strong = q[1] === 2;
+        g += '<g class="hvt"><rect x="' + (x - tw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + tw + '" height="' + th + '" rx="3" style="fill:' + (strong ? 'var(--ink)' : 'var(--surface)') + ';stroke:' + (strong ? 'var(--ink)' : 'var(--ink-2)') + ';stroke-width:1"/>' +
+          txt(x, y + th - 3, strong ? 'HVY' : 'HVQ', 'font-size:9px;font-weight:700;letter-spacing:.2px;fill:' + (strong ? 'var(--surface)' : 'var(--ink-2)'), 'middle') + '</g>';
+      });
+    }
+    /* month labels, thinned so they never touch (a year on a phone is ~ 12 labels in 300px) */
+    const gap = small ? 40 : 30; let pm = -1, lastX = -99;
+    for (let i = a; i < z; i++) {
+      const m = +b.d[i].slice(5, 7);
+      if (r.log ? i > a && b.d[i].slice(0, 4) !== b.d[i - 1].slice(0, 4) : m !== pm) {
+        if ((r.log || pm !== -1) && X(i) < W - R - 20 && X(i) - lastX >= gap) { g += txt(X(i), Ht - 5, r.log ? String(+b.d[i].slice(0, 4) + 543) : MONTHS[m - 1] + (m === 1 ? ' ' + String((+b.d[i].slice(0, 4) + 543) % 100) : ''), 'font-size:11px;fill:var(--muted)', 'middle'); lastX = X(i); }
+        pm = m;
+      }
+    }
+    g += '<g class="xh" style="display:none"><line y1="6" y2="' + (vy0 + VH) + '" x1="0" x2="0" style="stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3"/></g>';
+    if (zoomed) {   /* zoomed in: what is on screen, and a chip back to the full year */
+      const lab = fd(b.d[a]) + ' – ' + fd(b.d[z - 1]) + ' · ' + (z - a) + r.unit;
+      const cy = PH + 1;   /* in the gap between the price and volume panels, clear of the pattern labels */
+      g += '<g class="zrs" role="button" aria-label="กลับไปดูทั้งหมด" style="cursor:pointer"><rect x="' + L + '" y="' + cy + '" width="84" height="17" rx="8.5" style="fill:var(--ink);opacity:.86"/>' +
+        txt(L + 42, cy + 12.5, '↺ ดูทั้งหมด', 'font-size:11px;font-weight:700;fill:var(--surface)', 'middle') + '</g>';
+      const back = svg._hist && svg._hist.length;
+      if (back) g += '<g class="zbk" role="button" aria-label="ย้อนกลับไปมุมมองก่อนหน้า" style="cursor:pointer"><rect x="' + (L + 90) + '" y="' + cy + '" width="76" height="17" rx="8.5" style="fill:none;stroke:var(--ink-2);stroke-width:1"/>' +
+        txt(L + 128, cy + 12.5, '← ย้อนกลับ', 'font-size:11px;font-weight:700;fill:var(--ink)', 'middle') + '</g>';
+      g += txt(L + (back ? 174 : 92), cy + 12.5, lab, 'font-size:11px;fill:var(--ink-2)');
+    }
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Ht); svg.setAttribute('width', W); svg.setAttribute('height', Ht);
+    svg.innerHTML = g;
+    svg.style.cursor = 'crosshair';
+    const geo = { L, step, n, W, b, a, z, pw: W - R - L, yb: vy0 + VH };
+    svg._geo = geo; svg._last = { r, o };
+    bindZoom(svg);
+    return geo;
+  }
+  /* zoom on every chart: a mouse drag over a range zooms to that range (each step can be undone with the back chip),
+     the wheel or a two-finger pinch zooms around the pointer, Shift + drag or one finger sideways moves a zoomed chart,
+     a double click or the chip goes back to the full year. Bound once per svg; redraws with the last options. */
+  let CLIPN = 0;
+  const MINBARS = 10;
+  function bindZoom(svg) {
+    if (svg._zb) return; svg._zb = true;
+    svg.style.touchAction = 'pan-y';
+    let want = null, raf = 0;
+    const redraw = () => { raf = 0; if (!want || !svg._last) return; svg._view = want.full ? null : [want.a, want.z]; want = null; drawChart(svg._last.r, svg, svg._last.o); };
+    const setView = (a0, w) => {
+      const gm = svg._geo; if (!gm) return;
+      w = Math.round(Math.max(MINBARS, Math.min(gm.n, w)));
+      const a = Math.round(Math.max(0, Math.min(gm.n - w, a0)));
+      want = (a === 0 && w === gm.n) ? { full: true } : { a, z: a + w };
+      if (!raf) raf = requestAnimationFrame(redraw);
+    };
+    /* the view the next frame will show: several wheel / move events can arrive before it is drawn */
+    const cur = () => { const gm = svg._geo; return want ? (want.full ? { a: 0, z: gm.n } : want) : { a: gm.a, z: gm.z }; };
+    const frac = clientX => { const gm = svg._geo, rc = svg.getBoundingClientRect(); return Math.max(0, Math.min(1, ((clientX - rc.left) * (gm.W / rc.width) - gm.L) / gm.pw)); };
+    const zoomAround = (t, at, w0, w) => setView(at - t * w, w);
+    const go = v => { want = v; if (!raf) raf = requestAnimationFrame(redraw); };
+    const reset = () => { svg._hist = []; go({ full: true }); };
+    const svgX = clientX => { const gm = svg._geo, rc = svg.getBoundingClientRect(); return Math.max(gm.L, Math.min(gm.L + gm.pw, (clientX - rc.left) * (gm.W / rc.width))); };
+    const barAt = x => { const gm = svg._geo; return Math.max(gm.a, Math.min(gm.z - 1, gm.a + Math.floor((x - gm.L) / gm.step))); };
+    const NS = 'http://www.w3.org/2000/svg';
+    const drawBrush = br => {
+      const gm = svg._geo; let el = svg.querySelector('.zbr');
+      if (!el) { el = document.createElementNS(NS, 'g'); el.setAttribute('class', 'zbr'); el.style.pointerEvents = 'none';
+        const rc = document.createElementNS(NS, 'rect'); rc.setAttribute('y', 6); rc.setAttribute('style', 'fill:var(--lead);fill-opacity:.12;stroke:var(--lead);stroke-width:1');
+        const tx = document.createElementNS(NS, 'text'); tx.setAttribute('y', 20); tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('style', 'font-size:11px;font-weight:700;fill:var(--ink)');
+        el.append(rc, tx); svg.append(el); }
+      const x0 = Math.min(br.x0, br.x1), x1 = Math.max(br.x0, br.x1), i0 = barAt(x0), i1 = barAt(x1);
+      const rc = el.firstChild, tx = el.lastChild;
+      rc.setAttribute('x', x0); rc.setAttribute('width', Math.max(1, x1 - x0)); rc.setAttribute('height', Math.max(10, gm.yb - 6));
+      tx.setAttribute('x', (x0 + x1) / 2); tx.textContent = x1 - x0 > 40 ? fd(gm.b.d[i0]) + ' – ' + fd(gm.b.d[i1]) + ' · ' + (i1 - i0 + 1) + svg._last.r.unit : '';
+    };
+    const clearBrush = () => { const el = svg.querySelector('.zbr'); if (el) el.remove(); };
+    let brush = null;
+    svg.addEventListener('wheel', e => {
+      const gm = svg._geo; if (!gm) return;
+      const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1, dy = e.deltaY * unit, dx = e.deltaX * unit;
+      if (Math.abs(dx) > Math.abs(dy)) {   /* sideways trackpad swipe: move a zoomed chart */
+        const v0 = cur(), w = v0.z - v0.a; if (w >= gm.n) return;
+        e.preventDefault(); const rc = svg.getBoundingClientRect();
+        setView(v0.a + dx / (gm.pw * (rc.width / gm.W) / w), w); return;
+      }
+      const v = cur(), k = Math.exp(Math.max(-0.5, Math.min(0.5, dy * 0.0022))), w0 = v.z - v.a;
+      if (k > 1 && w0 >= gm.n) return;               /* full year already: let the page scroll */
+      e.preventDefault();
+      if (k < 1 && w0 <= MINBARS) return;
+      const t = frac(e.clientX);
+      zoomAround(t, v.a + t * w0, w0, w0 * k);
+    }, { passive: false });
+    const pts = new Map(); let pan = null, pinch = null;
+    svg.addEventListener('pointerdown', e => {
+      if (e.target.closest && e.target.closest('.zrs')) { reset(); return; }
+      if (e.target.closest && e.target.closest('.zbk')) { const v = (svg._hist || []).pop(); go(v ? { a: v[0], z: v[1] } : { full: true }); return; }
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const gm = svg._geo; if (!gm) return;
+      if (e.pointerType === 'mouse' && !e.shiftKey) {   /* mouse: drag over a range to zoom to it */
+        e.preventDefault(); const x = svgX(e.clientX); brush = { x0: x, x1: x, id: e.pointerId };
+        try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+        return;
+      }
+      pts.set(e.pointerId, e.clientX);
+      if (pts.size === 2) {
+        const xs = [...pts.values()], t = frac((xs[0] + xs[1]) / 2), w0 = gm.z - gm.a;
+        pinch = { d: Math.max(20, Math.abs(xs[0] - xs[1])), at: gm.a + t * w0, w0 }; pan = null;
+      } else if (pts.size === 1) pan = { x: e.clientX, a: gm.a, w: gm.z - gm.a };
+    });
+    svg.addEventListener('pointermove', e => {
+      if (brush && e.pointerId === brush.id) { brush.x1 = svgX(e.clientX); if (Math.abs(brush.x1 - brush.x0) > 3) drawBrush(brush); return; }
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, e.clientX);
+      const gm = svg._geo; if (!gm) return;
+      const rc = svg.getBoundingClientRect();
+      if (pinch && pts.size >= 2) {
+        const xs = [...pts.values()], d = Math.max(20, Math.abs(xs[0] - xs[1])), t = frac((xs[0] + xs[1]) / 2);
+        zoomAround(t, pinch.at, pinch.w0, pinch.w0 * pinch.d / d);
+      } else if (pan && pan.w < gm.n) {
+        const barPx = gm.pw * (rc.width / gm.W) / pan.w;
+        setView(pan.a - (e.clientX - pan.x) / barPx, pan.w);
+        svg.style.cursor = 'grabbing';
+      }
+    });
+    const up = e => {
+      if (brush && e.pointerId === brush.id) {
+        const br = brush; brush = null; clearBrush();
+        const gm = svg._geo;
+        if (e.type === 'pointerup' && gm && Math.abs(br.x1 - br.x0) >= 6) {
+          const i0 = barAt(Math.min(br.x0, br.x1)), i1 = barAt(Math.max(br.x0, br.x1)), w = i1 - i0 + 1;
+          if (w < gm.z - gm.a) {
+            (svg._hist = svg._hist || []).push(svg._view ? svg._view.slice() : null);
+            const ww = Math.max(MINBARS, w); setView(i0 - (ww - w) / 2, ww);
+          }
+        }
+        return;
+      }
+      pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { pan = null; svg.style.cursor = 'crosshair'; } };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', up);
+    svg.addEventListener('dblclick', () => { if (svg._view) reset(); });
+  }
+  /* crosshair + daily read-out on hover / touch; geo() gives the latest geometry */
+  function bindChart(svg, ro, geo, usd) {
+    const hint = ro.innerHTML;
+    const mv = e => {
+      const gm = svg._geo || geo(); if (!gm) return;
+      const a = gm.a || 0, z = gm.z == null ? gm.n : gm.z;
+      const rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) * (gm.W / rc.width);
+      const i = Math.max(a, Math.min(z - 1, a + Math.floor((x - gm.L) / gm.step)));
+      const xg = svg.querySelector('.xh'), xl = xg && xg.firstChild; if (!xl) return;
+      const cx = gm.L + (i - a + 0.5) * gm.step; xl.setAttribute('x1', cx); xl.setAttribute('x2', cx); xg.style.display = '';
+      const b = gm.b, prev = i > 0 ? b.c[i - 1] : b.o[i], chg = (b.c[i] / prev - 1) * 100, vx = b.v50[i] ? b.v[i] / b.v50[i] : null, f = v => fc(v, usd);
+      const hv = (b.hv || []).find(q => q[0] === i);
+      ro.innerHTML = '<b>' + fd(b.d[i]) + '</b> · ' + T('เปิด') + ' ' + f(b.o[i]) + ' ' + T('สูง') + ' ' + f(b.h[i]) + ' ' + T('ต่ำ') + ' ' + f(b.l[i]) + ' ' + T('ปิด') + ' ' + f(b.c[i]) + ' (<span class="' + cls(chg) + '">' + fs(chg) + '</span>) · ' + T('วอลุ่ม') + ' ' + fvol(b.v[i]) + (vx ? ' (' + vx.toFixed(1) + '×)' : '') + (hv ? ' · <b>' + (hv[1] === 2 ? 'HVY' : 'HVQ') + '</b>' : '');
+    };
+    svg.addEventListener('pointermove', mv); svg.addEventListener('pointerdown', mv);
+    svg.addEventListener('pointerleave', () => { const xg = svg.querySelector('.xh'); if (xg) xg.style.display = 'none'; ro.innerHTML = hint; });
+  }
+  return { esc, T, fd, fs, fvol, cls, fc, drawChart, bindChart };
+})();
+
+</script>
+<script>
+(async () => {
+'use strict';
+
+const $ = id => document.getElementById(id), { esc, T, fs, cls } = SUX, day = Taste.thaiDate, fp = v => v == null ? '–' : '$' + v.toFixed(2), main = $('main');
+const get = async u => { const r = await fetch(u); if (!r.ok) throw 0; return r.json(); };
+const ZN = ['ธีมนำตลาด', 'ธีมกำลังฟื้น', 'ธีมเริ่มอ่อนแรง', 'ธีมตามหลัง'], NEED = { rs: 'RS ยังไม่ถึง 95', rs3: 'RS 3 เดือนยังไม่ถึง 90', line: 'เส้น RS ยังไม่ถึงยอด' };
+const MA = { d: [[9, '#e3a008', 'EMA'], [21, '#2a9d8f', 'EMA'], [50, '#9b72e0', 'EMA'], [200, '#8a8a80', 'MA']], w: [[10, '#e3a008', 'MA'], [30, '#9b72e0', 'MA'], [40, '#8a8a80', 'MA']] };
+const S = { open: null, tf: 'd' }; let O, A;
+try { O = await fetch('picks.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }); A = O.answers; } catch (e) { $('sub').textContent = 'เปิดข้อมูลไม่ได้ ลองรีเฟรชอีกครั้ง'; main.hidden = true; return; }
+const sma = (a, n) => { let t = 0; return a.map((v, i) => { t += v; if (i >= n) t -= a[i - n]; return i >= n - 1 ? t / n : null; }); }, ema = (a, n) => { let e = a[0]; return a.map((v, i) => { e = i ? e + (v - e) * 2 / (n + 1) : v; return i >= n - 1 ? e : null; }); };
+const TWO = r => r.sec === 'retest' || r.sec === 'gap', key = r => r.sec + '_' + r.t, st = r => r.st || r.sec, old = r => r.old >= 252 ? 'เข้าตลาดมา ' + (r.old / 252).toFixed(1) + ' ปี' : 'เข้าตลาดมา ' + Math.round(r.old / 21) + ' เดือน', up = () => O.market.meter > 0, tag = (t, c = '') => '<span class="tag ' + c + '">' + T(t) + '</span>';
+const you = r => { const v = (A[r.t] || {}).verdict || { like: 'like', watch: 'watch_breakout' }[r.short]; return !v || v === 'asked_opinion' ? '' : tag('คุณเคยบอกว่า ' + Taste.verdictName(v), v === 'like' ? 'g' : v.startsWith('watch') ? 'b' : 'r'); };
+/* the five numbers of the plan. A stock already bought shows the stop where the rules have moved it to */
+function plan(r) {
+  const p = r.plan, run = st(r) === 'run', wait = st(r) === 'wait', safe = run && r.best >= 10, c = (t, v, s, k = '') => '<div class="' + k + '"><dt>' + t + '</dt><dd>' + v + '<small>' + T(s) + '</small></dd></div>';
+  const cut = c('ตัดขาดทุน', fp(safe ? p.buy : p.stop), safe ? 'เลื่อนมาที่ทุนแล้ว' : 'ห่าง ' + p.cut + '%', 'cut'), size = c('ขนาดไม้', p.size + '%', safe ? 'จุดตัดอยู่ที่ทุนแล้ว' : 'ถ้าผิด พอร์ตเสียราว ' + p.lose + '%');
+  if (TWO(r)) return c(wait ? 'รอย่อมาแถว' : 'ราคาปิดล่าสุด', fp(p.buy), wait ? 'ต่ำกว่าราคาตอนนี้ ' + r.away + '%' : 'ซื้อวันทำการถัดไป') + cut + c('ขาย 1/3', fp(p.t20), 'กำไร 20%') + c('ขายที่เหลือ', fp(p.t30), 'กำไร 30% หรือปิดใต้ EMA 50 (' + fp(r.e50) + ')') + (r.sec === 'gap' ? c('วันที่ gap', '+' + r.gap + '%', day(r.on)) : c('ยอดเดิม', fp(r.level), 'ทะลุเมื่อ ' + day(r.on)));
+  if (r.sec === 'touch') return c('ราคาปิดล่าสุด', fp(p.buy), 'ซื้อวันทำการถัดไป') + cut + c('ขายทำกำไร', 'ไม่ตั้งเป้า', 'เคย +20% แล้วคืนไปหนึ่งในสาม') + c('ขายทั้งหมด', fp(r.e50), 'เมื่อปิดใต้ EMA 50') + size;
+  return c(wait ? 'ซื้อเมื่อปิดเหนือ' : run ? 'ราคาซื้อตามกฎ' : 'ราคาปิดล่าสุด', fp(p.buy), wait ? 'ยังห่าง ' + r.away + '%' : run ? 'เปิดตลาดหลังทะลุ' : 'ซื้อวันทำการถัดไป') + cut + c('ขาย 1/3', fp(p.t20), r.hit20 ? 'ถึงแล้ว' : 'กำไร 20%', r.hit20 ? 'done' : '') + c('ขายที่เหลือ', fp(p.t30), 'กำไร 30% หรือปิดใต้ EMA 50 (' + fp(r.e50) + ')') + (r.sec === 'ipo' ? c('ยอดเดิมหลังเข้าตลาด', fp(r.top), 'ทำไว้ ' + day(r.top_on)) : size);
+}
+/* second way in, for a cup with handle: the handle break comes at or before the old high */
+function cup(r) {
+  const q = r.cup; if (!q) return st(r) === 'wait' && !TWO(r) ? '<div class="cup">' + T('ยังไม่มีหู ตอนนี้จึงนับเป็นฐานอย่างเดียว รอปิดเหนือยอดเดิมจุดเดียว') + '</div>' : ''; const w = x => '<span style="white-space:nowrap">' + x + '</span>';
+  return '<div class="cup"><b>Cup with handle</b> ' + w('ถ้วย ' + (q.months < 1 ? 'ไม่ถึง 1' : Math.round(q.months)) + ' เดือน') + ' ' + w('ลึก ' + q.depth + '%') + ' ' + w('หู ' + q.days + ' วัน') + '<br>' +
+    (q.same ? T((q.out ? 'ทะลุหูแล้ววันที่ ' + day(q.on) + ' ' : '') + 'หูอยู่แถวยอดเดิม จุดซื้อจึงเป็นจุดเดียวกัน') : q.out ? T('ทะลุหูแล้ววันที่ ' + day(q.on) + ' ที่ ') + '<b>' + fp(q.pivot) + '</b> ' + T(q.away < -.05 ? 'ตอนนี้สูงกว่าจุดนั้น ' + -q.away + '%' : q.away > .05 ? 'ตอนนี้กลับลงมาต่ำกว่า ' + q.away + '%' : 'ตอนนี้อยู่ตรงจุดนั้น') : T('ทะลุหูเมื่อปิดเหนือ ') + '<b>' + fp(q.pivot) + '</b> ' + T((q.away < .1 ? 'ราคาชิดจุดนี้แล้ว แต่ยังไม่ปิดผ่าน' : 'ยังห่าง ' + q.away + '%') + ' ซื้อวันทำการถัดไปหลังปิดเหนือ')) +
+    '<br>' + T('ก้นหู ') + '<b>' + fp(q.low) + '</b> ' + T('ต่ำกว่าจุดทะลุหู ' + q.under + '%') + (q.same || q.out ? '' : ' · ' + w('ตัดที่ 8% คือ <b>' + fp(q.stop) + '</b>')) + '</div>';
+}
+/* one grey box: the cup, then the squeeze */
+function notes(r) {
+  const c = cup(r), q = r.squeeze; if (!q) return c;
+  const z = T('ใน ' + (q.three ? '9' : '6') + ' สัปดาห์ล่าสุด ช่วงแกว่งแคบลงจาก ') + '<b style="white-space:nowrap">' + q.r.map(v => v + '%').join(' → ') + '</b> ' + T('และ low ยกขึ้น กรอบในกราฟคือแต่ละช่วง ช่วงละ 3 สัปดาห์');
+  return c ? c.replace(/<\/div>$/, '<br>' + z + '</div>') : '<div class="cup">' + z + '</div>';
+}
+/* bought too late: the two prices worth waiting for after a breakout, each only the first time it is touched (test 60) */
+const under = (r, v, k) => v * k <= r.plan.stop;      /* price would hit the plan's 8% stop before it got there: the test never bought those */
+const msg = (c, t, more) => '<p class="msg ' + c + '"><b>' + T(t) + '</b>' + (more ? ' ' + T(more) : '') + '</p>';
+function again(r) {
+  const a = r.again; if (!a) return ''; const now = d => d === O.asof, ipo = r.sec === 'ipo', far = !ipo && a.away > 20;
+  const P = ipo ? [['EMA 21', a.e21, a.e21_on, 1.01]] : [['ยอดเดิม', a.level, a.lv_on, 1.02], ['EMA 9', a.e9, a.e9_on, 1.01]], open = P.filter(([, v, on, k]) => !on && !under(r, v, k)), hit = P.filter(p => now(p[2]));
+  const line = ([n, v, on, k]) => { const c = now(on) ? 'yes' : on || under(r, v, k) ? 'gone' : 'open'; return '<li class="' + c + '"><span>' + T(n) + '</span><b class="num">' + fp(v) + '</b><span>' + T(now(on) ? 'แตะครั้งแรกวันนี้' : on ? 'ผ่านครั้งแรกไปแล้ว ' + day(on) : c === 'gone' ? 'อยู่ใต้จุดตัดขาดทุน ไม่ใช้รอซื้อ' : 'ยังไม่เคยแตะ รอได้') + '</span></li>'; };
+  const say = hit.length ? msg('ok', 'แตะและปิดยืนได้วันนี้ ซื้อได้ที่ราคาเปิดวันทำการถัดไป') : (far ? msg('bad', 'ไม่ควรไล่ซื้อที่ราคานี้', 'สูงกว่ายอดเดิมแล้ว ' + a.away + '%') : '') + (open.length ? msg('wait', 'รอย่อมาแตะ ' + open.map(p => p[0] + ' ' + fp(p[1])).join(' หรือ '), 'ต้องปิดยืนได้ก่อน แล้วซื้อวันทำการถัดไป') : msg('off', 'ไม่เหลือราคารอซื้อแล้ว'));
+  return '<div class="cup again"><b>' + T('ถ้ายังไม่ได้ซื้อ') + '</b>' + say + '<ul>' + P.map(line).join('') + '</ul>' + T([far ? '' : 'ตอนนี้' + (a.away < 0 ? 'ต่ำกว่า' : 'สูงกว่า') + 'ยอดเดิม ' + Math.abs(a.away) + '%', open.length || hit.length ? 'ตัดขาดทุน 8% จากราคาที่ซื้อจริง' : ''].filter(Boolean).join(' · ')) + (!ipo && r.zone === 3 && (now(a.lv_on) || open.some(p => p[0] === 'ยอดเดิม')) ? '<br><span class="stop">' + T('ธีมตามหลัง การซื้อตอนแตะยอดเดิมในธีมแบบนี้เคยขาดทุนเฉลี่ย') + '</span>' : '') + (ipo ? '<br><span class="warn">' + T('ของ IPO base ยังไม่พิสูจน์ ตัวอย่างน้อย และการรอยอดเดิมหรือ EMA 9 ไม่ช่วย') + '</span>' : '') + '</div>';
+}
+function tags(r) { const base = r.sec !== 'touch'; return (r.zone == null ? '' : tag(ZN[r.zone], ['g', 'b', 'r', 'r'][r.zone])) + (r.sec === 'ipo' ? tag({ now: 'เพิ่งทะลุ', run: 'ทะลุแล้ว', wait: 'รอทะลุ' }[r.st], r.st === 'wait' ? 'b' : 'g') + tag(old(r)) : '') + (TWO(r) ? tag(r.st === 'now' ? 'แตะแล้ววันนี้' : 'รอย่อ', r.st === 'now' ? 'g' : 'b') : base ? tag('ฐานราว ' + (r.age >= 245 ? '1 ปีขึ้นไป' : Math.round(r.age / 21) + ' เดือน')) : tag('ผ่าน ' + r.n + ' จาก 7 ข้อ')) + (r.need || []).map(x => tag(NEED[x])).join('') + (r.squeeze ? tag('กำลังบีบตัว', 'g') : '') + (r.fast ? tag('รายได้โตเร่งขึ้น', 'g') : '') + (r.quiet ? tag('แกว่งแคบผิดปกติ เช็คข่าวซื้อกิจการก่อน', 'r') : '') + (r.gapped && r.sec !== 'gap' ? tag('Gap ขึ้นแล้ว' + (r.gapped.tight ? ' tight' : '') + (r.gapped.tight && r.gapped.touch ? ' และ' : '') + (r.gapped.touch ? 'แตะเส้น' : ''), 'g') : '') + you(r); }
+const panel = r => '<div class="ch"><div class="seg" role="group" aria-label="กรอบเวลา">' + [['d', 'รายวัน'], ['w', 'รายสัปดาห์']].map(([k, l]) => '<button type="button" data-tf="' + k + '" aria-pressed="' + (k === S.tf) + '">' + l + '</button>').join('') + '</div>' + MA[S.tf].map(m => '<span class="m"><i style="border-color:' + m[1] + '"></i>' + m[2] + ' ' + m[0] + '</span>').join('') + '<a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=' + r.t + '">เปิดใน TradingView ↗</a></div><div class="su-readout" id="ro">' + T(r.on ? (r.sec === 'gap' ? 'Gap ขึ้นวันที่ ' : 'ทะลุฐานวันที่ ') + day(r.on) : 'เลื่อนเมาส์เพื่อดูราคา') + '</div><div class="su-chartwrap"><svg class="chart" role="img" aria-label="กราฟของ ' + r.t + '"></svg></div>';
+/* the squeeze on the chart: one box per block of 15 sessions with its range, the same blocks as squeeze() in beat/today.py (the breakout day itself is left out) */
+function boxes(r) {
+  if (!r.squeeze) return null; const all = O.charts[r.t].d, D = r.sec === 'now' ? all.slice(0, -1) : all, n = r.squeeze.r.length, W = S.tf === 'w' ? O.charts[r.t].w.map(b => b[0]) : null, at = d => W ? W.find(x => x >= d) || W[W.length - 1] : d; let end = '';
+  return { boxes: r.squeeze.r.map((v, i) => { const e = D.length - 15 * (n - 1 - i), q = D.slice(e - 15, e); let a = at(q[0][0]); const z = at(q[14][0]); if (W && a <= end) a = W.find(x => x > end) || a; end = z; return [a, z, Math.min(...q.map(b => b[3])), Math.max(...q.map(b => b[2])), v + '%']; }) };
+}
+function draw() {
+  const r = O.rows.find(x => key(x) === S.open), svg = document.querySelector('svg.chart'); if (!r || !svg) return;
+  const B = O.charts[r.t][S.tf], n = S.tf === 'd' ? 280 : 156, cut = x => x.slice(-n), c = B.map(b => b[4]), col = i => cut(B.map(b => b[i])), p = r.plan, L = [{ v: st(r) === 'run' && r.best >= 10 ? p.buy : p.stop, c: 'var(--lag)', t: 'ตัด', dash: '6 4' }];
+  if (st(r) === 'wait') L.push({ v: p.buy, c: 'var(--lead)', t: TWO(r) ? 'แตะ' : 'ซื้อ' }); if (r.sec === 'retest' && r.st === 'now') L.push({ v: r.level, c: 'var(--lead)', t: 'ยอดเดิม' }); if (r.again) { if (r.again.level && !r.again.lv_on && !under(r, r.again.level, 1.02)) L.push({ v: r.again.level, c: 'var(--lead)', t: 'ยอดเดิม' }); } if (p.t30) L.push({ v: p.t30, c: 'var(--imp-ink)', t: 'ขาย', dash: '2 4' });
+  if (r.cup) { if (!r.cup.same) L.push({ v: r.cup.pivot, c: 'var(--imp)', t: 'หู', dash: '3 3' }); L.push({ v: r.cup.low, c: 'var(--ink-2)', t: 'ก้นหู', dash: '2 4' }); }
+  const V = { px: r.px, unit: S.tf === 'd' ? ' วัน' : ' สัปดาห์', log: S.tf === 'w', shape: boxes(r), lines: L, mas: MA[S.tf].map(m => ({ n: m[0], c: m[1], v: cut((m[2] === 'EMA' ? ema : sma)(c, m[0])) })), bars: { d: col(0), o: col(1), h: col(2), l: col(3), c: col(4), v: col(5), v50: cut(sma(B.map(b => b[5]), 50)) } }, k = V.bars.c.length, m = S.tf === 'd' ? 120 : 34;
+  if (V.shape && innerWidth < 720 && k > m) { svg._vr = V; svg._hist = []; svg._view = [k - m, k]; }      /* phone: start closer, so the boxes and their numbers fit; zooming out still works */
+  SUX.drawChart(V, svg, { usd: true }); SUX.bindChart(svg, $('ro'), () => null, true);
+}
+/* Which one first. Order: may be bought by the rules today, then the waiting ones, then what the rules do not buy now. Waiting names go by RS, because in the past only RS told which of them
+   became a buy signal within 20 sessions (README test 59; distance, squeeze, age and theme did not); inside one RS band the nearer one comes first. Names the user turned down and takeover-like quiet ones go last. */
+const BAND = [[97, 36], [95, 22], [93, 17], [90, 5], [0, 1]], band = r => BAND.find(b => r.rs >= b[0]), NO = v => /^(reject|skip)/.test(v || ''), LIKE = r => ((A[r.t] || {}).verdict || r.short) === 'like';
+/* retest in a lagging theme: -1.0% a trade against +6.9% (25 and 96 trades, README), so it goes after every waiting name (user, 27 Dec 2026) */
+const LATE = r => r.sec === 'retest' && r.zone === 3;
+function level(r) {
+  const s = st(r); if (s === 'run') return null; if (NO((A[r.t] || {}).verdict)) return 9; if (r.quiet) return 8;
+  if (r.sec === 'now') return 1; if (LATE(r)) return 6.5; if (TWO(r)) return s === 'now' ? (r.sec === 'retest' ? 1.4 : 1.6) : r.sec === 'gap' ? 4.4 : 4.6;
+  if (r.sec === 'ipo') return s === 'now' ? 2 : s === 'wait' ? 5 : null; if (r.sec === 'touch') return up() ? 3 : 7; return r.sec === 'wait' ? (r.rs >= 93 ? 4 : 6) : null;
+}
+const order = (a, b) => level(a) - level(b) || (a.sec === 'wait' ? band(b)[0] - band(a)[0] || a.away - b.away : LIKE(b) - LIKE(a) || (b.rs ?? b.rs3 ?? 0) - (a.rs ?? a.rs3 ?? 0));
+function why(r) {
+  const s = st(r), g = [], x = [], v = (A[r.t] || {}).verdict;
+  if (r.sec === 'now') g.push('ทะลุฐานยาวพร้อม RS ' + r.rs + ' เป็นท่าที่ย้อนหลังดีที่สุดจาก 17 ท่า');
+  if (r.sec === 'ipo') { g.push(s === 'now' ? 'เพิ่งทะลุ IPO base' : 'ใกล้ทะลุ IPO base'); x.push('ย้อนหลังมีตัวอย่างน้อยมาก'); }
+  if (r.sec === 'wait') { g.push('RS ' + r.rs + ' ย้อนหลังหุ้นรอทะลุที่ RS ระดับนี้เข้ากฎซื้อใน 1 เดือนราว ' + band(r)[1] + '%'); if (r.rs < 95) x.push('RS ต้องขึ้นถึง 95 ในวันที่ทะลุ'); }
+  if (r.sec === 'retest') { g.push('RS ' + r.rs + (s === 'now' ? ' ย่อกลับแตะยอดเดิมหลังทะลุฐานยาวแล้วปิดยืนได้' : ' เพิ่งทะลุฐานยาว รอย่อกลับแตะยอดเดิม')); x.push('ท่ารอง ผลย้อนหลังยังไม่พิสูจน์'); if (LATE(r)) x.unshift('ลดอันดับเพราะธีมตามหลัง ท่านี้เคยขาดทุนเฉลี่ย'); }
+  if (r.sec === 'gap') { g.push('RS ' + r.rs + ' gap ขึ้น ' + r.gap + '%' + (s === 'now' ? ' แล้วย่อมาแตะเส้นและยืนได้' : ' รอย่อมาแตะ EMA 10 หรือ 20')); x.push('ท่ารอง ผลย้อนหลังยังไม่พิสูจน์'); }
+  if (r.sec === 'touch') { g.push('RS ' + r.rs + ' และย่อมาแตะเส้น'); x.push(up() ? 'เป็นท่าเสริม กำไรย้อนหลังบาง' : 'มิเตอร์ติดลบ กฎยังไม่ให้ซื้อท่านี้'); }
+  if (LIKE(r)) g.push('คุณเคยบอกว่าชอบกราฟนี้'); else if ((v || '').startsWith('watch') || r.short === 'watch') g.push('คุณเคยบอกว่ารอทะลุ');
+  if (r.squeeze) g.push('กำลังบีบตัว'); if (r.zone === 0 || r.zone === 1) g.push(ZN[r.zone]); if (r.zone > 1 && !(r.rs >= 95)) x.push(ZN[r.zone] + ' ไม่ใช่กลุ่มที่คุณเน้น');
+  if (r.quiet) x.unshift('แกว่งแคบผิดปกติ อาจมีข่าวซื้อกิจการ'); if (NO(v)) x.unshift('คุณเคยบอกว่า ' + Taste.verdictName(v)); return [g, x];
+}
+const act = r => { const s = st(r), l = level(r); return l > 7 ? 'ดูท้ายสุด' : TWO(r) ? (s === 'now' ? (LATE(r) ? 'แตะแล้ววันนี้ แต่ธีมตามหลัง' : '<span class="buy">แตะแล้ววันนี้</span> ท่ารอง') : 'รอย่อมาแถว <span class="num">' + fp(r.plan.buy) + '</span> ต่ำกว่าตอนนี้ ' + r.away + '%') : s === 'wait' ? 'รอปิดเหนือ <span class="num">' + fp(r.plan.buy) + '</span> ห่าง ' + r.away + '%' : l === 7 ? 'ดูไว้ก่อน ยังไม่ซื้อ' : l === 2 ? 'เพิ่งทะลุ ไว้ดูเอง' : '<span class="buy">เข้ากฎซื้อวันนี้</span>'; };
+const HOW = { t30: 'ถึงเป้า 30%', stop: 'โดนตัดขาดทุน', e50: 'ปิดใต้ EMA 50' };
+function ipoEnd() { const d = O.ipo_done || []; return (d.length ? '<p class="foot" style="margin-top:10px">' + T('จบแผนแล้วใน 3 เดือนล่าสุด: ') + d.map(x => '<b>' + x.t + '</b> ' + T('ทะลุ ' + day(x.on) + ' ' + HOW[x.how] + ' ') + '<span class="num ' + cls(x.ret) + '">' + fs(x.ret) + '</span>').join(' · ') + '</p>' : '') + (O.ipo_miss ? '<p class="foot">' + T('ดึงราคาไม่ได้ ' + O.ipo_miss + ' ตัว จึงยังไม่ได้เช็ค') + '</p>' : '') + (O.ipo_miss == null ? '<p class="foot">' + T('รอบนี้เช็คกลุ่มนี้ไม่สำเร็จ') + '</p>' : ''); }
+
+const GR = [['ok', 'เข้าเงื่อนไขแล้ว'], ['wait', 'รอราคา'], ['hold', 'ดูไว้ก่อน ยังไม่ซื้อ'], ['last', 'ดูท้ายสุด'], ['run', 'ทะลุไปแล้ว']], grp = r => { const l = level(r); return l == null ? 'run' : l < 4 ? 'ok' : l < 7 ? 'wait' : l < 8 ? 'hold' : 'last'; };
+let RK, ALL; const load = () => { RK = O.rows.filter(r => level(r) != null).sort(order); ALL = RK.concat(O.rows.filter(r => level(r) == null)); }; load();
+const num = r => RK.indexOf(r) + 1 || '', name = r => GR.find(g => g[0] === grp(r))[1];
+const short = r => st(r) === 'run' ? 'ตั้งแต่ทะลุ <span class="num ' + cls(r.ret) + '">' + fs(r.ret) + '</span>' : act(r).replace(/(<[^>]+>)|([\u0e00-\u0e7f]+)/g, (m, t, w) => t || '<span style="white-space:nowrap">' + w + '</span>'), rsx = r => 'RS ' + (r.rs ?? r.rs3 ?? '–');
+const BY = {
+  now: ['ทะลุฐานยาวแล้ว', 'ท่าหลัก ฐานราว 5 เดือนขึ้นไป RS 95 ขึ้นไป และเส้น RS อยู่แถวยอด'],
+  wait: ['ใกล้ทะลุ รอเฝ้า', 'ฐานยาวและอยู่ห่างยอดไม่เกิน ' + O.near + '% ซื้อต่อเมื่อปิดเหนือราคาที่บอก และวันนั้นขึ้นไปอยู่ในหัวข้อบน'],
+  retest: ['ย่อกลับแตะยอดเดิม', 'ท่ารอง ทะลุฐานยาวไม่เกิน 1 เดือน แล้วย่อกลับมาใกล้ยอดเดิมไม่เกิน 2% และปิดยืนเหนือยอดได้ RS 95 ขึ้นไป ถ้าธีมตามหลังจะถูกลดอันดับ พอร์ตจำลองไม่ซื้อท่านี้'],
+  gap: ['Gap ขึ้น แล้วย่อแตะเส้น', 'ท่ารอง ไม่ซื้อวัน gap รอย่อมาแตะ EMA 10 หรือ 20 แล้วปิดยืนได้ และต้องไม่เคยปิดต่ำกว่า low ของวัน gap RS 95 ขึ้นไป พอร์ตจำลองไม่ซื้อท่านี้'],
+  ipo: ['ทะลุ IPO base', 'หุ้นเข้าตลาดไม่เกิน 3 ปีที่ปิดเหนือยอดสูงสุดตั้งแต่เข้าตลาด ยอดนั้นเก่าราว 5 เดือนขึ้นไป และแข็งแรงใน 3 เดือน ย้อนหลังแบบนี้มีน้อยมาก จึงแยกไว้ดูเอง ไม่นับเป็นท่าหลัก'],
+  touch: ['ย่อแตะเส้น', up() ? 'ท่าเสริม ย่อมาแตะ EMA 9 หรือ 21 ในขาขึ้น' : 'ท่าเสริม ดูไว้ก่อน ยังไม่ซื้อจนกว่ามิเตอร์จะเป็นบวก'],
+  run: ['ทะลุไปแล้ว ยังอยู่ในแผน', 'ทะลุฐานยาวใน 3 เดือนล่าสุด และยังไม่ถึงจุดขายหมด ใช้ดูจุดขายของตัวที่ถืออยู่ ไม่ใช่รายชื่อให้ไล่ซื้อ']
+};
+function detail(r) {
+  const [g, x] = level(r) == null ? [['ทะลุเมื่อ ' + day(r.on) + ' ยังไม่ถึงจุดขายหมด'], ['ไม่ใช่รายชื่อให้ไล่ซื้อ']] : why(r), P = '<div class="pn">' + panel(r) + '</div>', D = '<dl class="pl">' + plan(r) + '</dl>';
+  return '<article class="dt"><div class="dh"><div><h2>' + r.t + '</h2><div class="nm">' + esc(r.name || '') + '<br>' + esc(r.group) + '</div></div><span class="st ' + grp(r) + '">' + T(name(r)) + '</span><div class="pr num">' + fp(r.px) + '<small>' + rsx(r) + '</small></div></div><p class="do ' + grp(r) + '">' + short(r) + '</p><p class="how">' + T(BY[r.sec][0] + ' · ' + BY[r.sec][1]) + '</p>' + again(r) + '<div class="two">' + P + D + '</div><dl class="rs"><dt class="g">เหตุผล</dt><dd>' + g.map(T).join(' · ') + '</dd>' + (x.length ? '<dt class="x">ข้อติด</dt><dd class="x">' + x.map(q => /ซื้อกิจการ|ยังไม่ให้ซื้อ|คุณเคยบอกว่า|เคยขาดทุน/.test(q) ? '<span class="stop">' + T(q) + '</span>' : T(q)).join(' · ') + '</dd>' : '') + '</dl><div class="tags">' + tags(r) + '</div>' + notes(r) + '</article>';
+}
+const groups = f => GR.map(([k, l]) => { const a = ALL.filter(r => grp(r) === k); return a.length ? f(k, l, a) : ''; }).join(''), cur = () => ALL.find(r => key(r) === S.open);
+function render() {
+  if (!O.asof) { $('sub').textContent = 'กำลังเตรียมข้อมูลครั้งแรก'; return; }
+  if (!cur()) S.open = ALL.length ? key(ALL[0]) : null;
+  const m = O.market, buy = RK.filter(r => level(r) === 1 || level(r) === 3).length, r = cur(); $('sub').innerHTML = T('ราคาปิด ' + day(O.asof)) + (O.busy ? ' <span class="busy">' + T('· กำลังเช็คราคาใหม่') + '</span>' : '');
+  const h = '<div class="vb"><nav class="strip" aria-label="เลือกหุ้น">' + groups((k, l, a) => '<div class="grp"><h3 class="gh"><span class="st ' + k + '">' + l + '</span></h3><div>' + a.map(r => '<button type="button" class="go" data-k="' + key(r) + '"' + (S.open === key(r) ? ' aria-current="true"' : '') + '>' + (num(r) ? '<span class="n">' + num(r) + '</span>' : '') + '<b>' + r.t + '</b><small>' + (st(r) === 'run' ? '<span class="num">' + fs(r.ret) + '</span>' : rsx(r)) + '</small></button>').join('') + '</div></div>') + '</nav>' + (r ? detail(r) : '') + '</div>';
+  main.innerHTML = '<p class="mk"><b' + (buy ? ' class="good"' : '') + '>' + T(buy ? 'วันนี้มี ' + buy + ' ตัวที่เข้ากฎซื้อ' : 'วันนี้ยังไม่มีตัวที่เข้ากฎซื้อ') + '</b>' + T('SPY อยู่' + (m.spy > 0 ? 'เหนือ' : 'ใต้') + 'เส้น 200 วัน') + ' · ' + T('มิเตอร์หุ้นทะลุ ') + '<span class="num ' + cls(m.meter) + '">' + fs(m.meter, 2) + '</span><br>' + (up() ? '<span class="good">' + T('หุ้นที่ทะลุช่วงนี้ยังไปต่อได้ จึงใช้ท่าย่อแตะเส้นได้') : '<span class="warn">' + T('หุ้นที่ทะลุช่วงนี้มักไม่ไปต่อ จึงยังไม่ใช้ท่าย่อแตะเส้น')) + '</span>' + '</p>' + h + ipoEnd() + '<p class="foot">' + T('ไม่แสดงหุ้นยา เพราะราคาขึ้นลงตามผลทดลองยา') + (O.drug && O.drug.length ? ' ' + T('ตัวที่ตัดออก เช่น ') + O.drug.join(', ') : '') + '</p>' + '<div class="more"><details><summary>แต่ละท่าดูอะไร</summary><dl class="setups">' + Object.entries(BY).map(([k, x]) => '<dt>' + T(x[0]) + ' ' + O.rows.filter(r => r.sec === k).length + ' ตัว</dt><dd>' + T(x[1]) + '</dd>').join('') + '</dl></details><details><summary>กฎขาย</summary>' + ('<section class="blk"><h2>กฎขาย กันกำไรหาย</h2><p class="lede">' + T('ใช้กับหุ้นทุกท่าในหน้านี้ ยกเว้นย่อแตะเส้นธรรมดา ให้ดูจุดขายในแผนของแต่ละตัว ถ้าซื้อได้ราคาอื่น ให้คิดทุกจุดใหม่จากราคาที่ซื้อได้จริง') + '</p><div class="card"><ol class="sell"><li>' + ['<b>ตัดขาดทุนที่ 8%</b> ตั้งไว้ทันทีที่ซื้อ และไม่เลื่อนลง', '<b>เคยปิดบวก 10%</b> เลื่อนจุดตัดขึ้นมาที่ทุน', '<b>บวก 20%</b> ขาย 1/3', '<b>บวก 30%</b> ขายที่เหลือ', '<b>ปิดใต้ EMA 50</b> ขายทั้งหมด ไม่ต้องรอถึงเป้า'].join('</li><li>') + '</li></ol></div></section>').replace(/<h2>.*?<\/h2>/, '') + '</details><details><summary>ที่มาของลำดับและตัวเลข</summary><p class="foot">' + (T('รายชื่อจากกฎที่ทดสอบย้อนหลัง ไม่ใช่คำแนะนำให้ซื้อ ข้อมูลย้อนหลังมีแต่หุ้นที่ยังซื้อขายอยู่ ผลจึงน่าจะดีเกินจริง') + '<br>' + T('ท่าทะลุฐานยาวชนะราว 45% ของไม้ ท่าย่อแตะเส้นราว 20%') + '<br>' + T('ซื้อหลังทะลุไปแล้ว: ย่อแตะยอดเดิมครั้งแรกได้เฉลี่ย +6.9% (82 ครั้ง) แตะ EMA 9 ครั้งแรก +4.6% (115 ครั้ง) ถ้าซื้อตอนห่างยอดเดิมเกิน 20% เหลือ +0.7% ทุกแบบชนะไม่ถึงครึ่ง พอร์ตจำลองไม่ซื้อรอบสอง') + '<br>' + T('รอบสองของ IPO base: แตะ EMA 21 ครั้งแรกได้เฉลี่ย +6.6% แต่มีแค่ 26 ครั้ง และเหลือ +2.6% เมื่อนับให้กว้างขึ้นเป็น 56 ครั้ง จึงยังไม่พิสูจน์') + '<br>' + T('ทะลุ IPO base: เข้าตลาด 1–3 ปีชนะ 13 จาก 20 ครั้ง แต่ถ้าเข้าตลาดไม่ถึง 1 ปีชนะแค่ราว 1 ใน 4 พอร์ตจำลองไม่ซื้อกลุ่มนี้') + '<br>' + T('Cup with handle: ย้อนหลังในหุ้น RS 95 ขึ้นไป ซื้อหลังทะลุหูได้เฉลี่ย +4.1% ต่อครั้ง ถ้ารอยอดเดิมได้ +2.1% แต่มีแค่ 59 ครั้ง จึงยังไม่แน่ว่าดีกว่าจริง และ 29% ไปไม่ถึงยอดเดิม พอร์ตจำลองไม่ซื้อที่จุดทะลุหู') + '<br>' + T('ท่ารองย้อนหลัง: ย่อกลับแตะยอดเดิมได้เฉลี่ย +4.1% จาก 172 ครั้ง gap แล้วแตะเส้น +2.1% จาก 636 ครั้ง ถ้าตั้งจุดตัดชิดกว่า 8% ผลลดลงมาก') + '<br>' + T('กำลังบีบตัว: 15 วันทำการล่าสุดแกว่งแคบกว่า 15 วันก่อนหน้า และ low สูงขึ้น ย้อนหลังในหุ้นทะลุฐานยาว RS 95 ขึ้นไป ตัวที่บีบได้เฉลี่ย +7.4% ตัวที่ไม่บีบ +5.1% แต่พอเปลี่ยนช่วงวัดแล้วผลหดลง จึงเป็นข้อมูลประกอบ ไม่ใช่กฎซื้อ') + '<br>' + T('ลำดับที่ควรดู: ในหุ้นรอทะลุ 4,550 ครั้งตั้งแต่ปี 2553 มีแต่ RS ที่บอกได้ว่าตัวไหนจะเข้ากฎซื้อ ส่วนระยะห่างจากยอด การบีบตัว อายุฐาน และธีมแทบไม่ต่าง ลำดับจึงบอกโอกาสเข้ากฎ ไม่ได้บอกว่าจะกำไรมากกว่า') + '<br>' + T('รายชื่อรอเฝ้าจับหุ้นได้ก่อนทะลุราว 4 ใน 10 ตัว ที่เหลือจะเห็นในวันที่ทะลุ และตัวที่เฝ้าส่วนใหญ่ไม่ได้กลายเป็นสัญญาณซื้อ') + '<br>' + T('พอร์ตจำลองสูตรใหม่ขายทั้งหมดที่ +30% และไม่เลื่อนจุดตัดมาที่ทุน จึงต่างจากแผนในหน้านี้เล็กน้อย') + '<br><a class="back" style="font-size:inherit" href="pull.html">' + T('ดูพอร์ตจำลองและมิเตอร์ย้อนหลัง') + '</a>') + '</p></details></div>';
+  draw();
+}
+const pick = k => { const y = scrollY, sl = document.querySelector('.strip').scrollLeft; S.open = k; render(); document.querySelector('.strip').scrollLeft = sl; const b = document.querySelector('[data-k="' + k + '"]'); b.focus({ preventScroll: true }); scrollTo(0, y); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
+main.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) pick(b.dataset.k); else if (b.dataset.tf) { S.tf = b.dataset.tf; render(); document.querySelector('[data-tf="' + S.tf + '"]').focus({ preventScroll: true }); } };
+main.onkeydown = e => { const b = e.target.closest('.go'), d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!b || !d) return; const L = groups((k, l, a) => a.map(key).join() + ',').split(',').filter(Boolean), n = L[L.indexOf(b.dataset.k) + d]; if (n) { e.preventDefault(); pick(n); } };
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 120); });
+render(); while (O.busy) { await new Promise(r => setTimeout(r, 5000)); try { O = await get('/api/today'); } catch (e) { break; } load(); render(); }
+})();
+</script>
+</body>
+</html>
